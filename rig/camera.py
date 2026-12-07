@@ -23,7 +23,7 @@ def blender(v):
     return Vector((v[0], -v[2], v[1]))
 
 
-ORBIT = {2}  # Ascent > Sun swings around the figure, as in src/timeline.js
+ORBIT = {1, 2}  # Dream > Ascent > Sun swing around the figure, as in src/timeline.js
 
 
 def orbit(i, f, look):

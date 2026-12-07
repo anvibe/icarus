@@ -21,6 +21,8 @@ import { createLoader } from './loader.js';
 import { createSound } from './sound.js';
 import { createGrain } from './grain.js';
 import { createGallery } from './gallery.js';
+import { createLastFeather } from './lastfeather.js';
+import { createAltitude } from './altitude.js';
 
 const $ = (s) => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,6 +34,8 @@ for (const button of document.querySelectorAll('[data-story]')) {
   button.addEventListener('click', () => { story = gallery; gallery.open(); });
 }
 const sound = createSound($('#sound'));
+const altitude = createAltitude($('#altitude'));
+const lastFeather = createLastFeather();
 const loader = createLoader(calm, (withSound) => {
   entered = true;
   if (withSound) sound.set(true);
@@ -79,7 +83,7 @@ new GLTFLoader().setDRACOLoader(draco).load('/models/icarus.glb', (gltf) => {
   figure.add(gltf.scene);
   rig = createRig(gltf.scene);
   feathers = createFeathers(spawnPoints(wingness));
-  drips = createDrips(skin, wingness);
+  drips = createDrips(skin, wingness, 360);
   scene.add(feathers.object, drips.object);
   loader.done();
 }, (e) => {
@@ -95,27 +99,30 @@ function placeFigure(s, time) {
 }
 
 // For each loose feather: where on the wing it leaves, and at which point of the scroll.
-function spawnPoints(wingness, count = 260) {
+function spawnPoints(wingness, count = 260, burst = 520) {
   const pool = [];
   for (let i = 0; i < wingness.length; i++) if (wingness[i] > 0.2) pool.push(i);
   const meltTimes = [];
   for (let t = 0; t <= 7; t += 0.02) meltTimes.push([t, sample(t).melt]);
   const root = new THREE.Vector3(), position = new THREE.Vector3();
   const spawns = [];
-  for (let n = 0; n < count; n++) {
+  for (let n = 0; n < count + burst; n++) {
     const vertex = pool[(n * 7919 + 13) % pool.length];
     const reach = wingness[vertex];
     // a few leave early, loosened by the sun; the rest as the edge reaches them
     const early = n % 23 === 0;
     const hit = meltTimes.find(([, m]) => m >= meltPoint(reach) - 0.06);
-    const release = early ? 2.7 + (n % 7) * 0.09 : (hit ? hit[0] : 6.9) + ((n % 11) - 5) * 0.03;
+    // the burst: everything else tears away together as Fracture arrives
+    const shattered = n >= count;
+    const release = shattered ? 3.55 + ((n * 0.618034) % 1) ** 1.6 * 0.75
+      : early ? 2.7 + (n % 7) * 0.09 : (hit ? hit[0] : 6.9) + ((n % 11) - 5) * 0.03;
     const s = sample(release);
     placeFigure(s, 0);
     rig.update(s, 0);
     figure.updateMatrixWorld(true);
     skin.getVertexPosition(vertex, position).applyMatrix4(skin.matrixWorld);
     root.set(0, 0.14, -0.08).applyMatrix4(figure.matrixWorld);
-    spawns.push({ position: position.clone(), direction: position.clone().sub(root).normalize(), release, reach });
+    spawns.push({ position: position.clone(), direction: position.clone().sub(root).normalize(), release, reach, burst: shattered });
   }
   return spawns;
 }
@@ -187,7 +194,13 @@ renderer.setAnimationLoop((now) => {
   target.fromArray(s.look);
   camera.position.fromArray(s.eye).sub(target).multiplyScalar(back * (1 - (1 - reveal) * 0.45));
   camera.position.applyAxisAngle(UP, (1 - reveal) * -0.9).add(target);
+  // the fall: the camera swings, rolls and shakes harder the further he drops
+  const tension = calm ? 0 : THREE.MathUtils.smoothstep(t, 4.15, 5.35) * (1 - THREE.MathUtils.smoothstep(t, 5.75, 6.2));
+  camera.position.sub(target).applyAxisAngle(UP, tension * tension * 0.75).add(target);
+  camera.position.x += Math.sin(time * 13) * 0.006 * tension * tension;
+  camera.position.y += Math.sin(time * 17 + 1) * 0.006 * tension * tension;
   camera.lookAt(target);
+  camera.rotateZ(tension * 0.34 + Math.sin(time * 1.7) * 0.025 * tension);
   camera.setViewOffset(width, height, narrow ? 0 : s.shift * width, narrow ? Math.abs(s.shift) * height * 0.8 : 0, width, height);
 
   key.position.fromArray(s.keyPos);
@@ -213,11 +226,20 @@ renderer.setAnimationLoop((now) => {
   const scanning = updateScan(t);
   if (wire) wire.visible = scanning;
   bloom.enabled = scanning || s.melt > 0.01;
-  composer.render();
+  // the moment the wings break flares
+  bloom.strength = 0.3 + 0.45 * Math.max(0, 1 - Math.abs(t - 3.85) / 0.5);
+
+  // Silence: the whole scene sinks into black and one feather is left
+  const dark = THREE.MathUtils.smoothstep(t, 5.45, 5.95);
+  renderer.toneMappingExposure *= 1 - dark;
+  if (dark < 1) composer.render();
+  else renderer.clear();
+  if (dark > 0) lastFeather.render(renderer, camera.aspect, t, time, dark);
+  altitude.update(t);
 
   document.body.classList.toggle('started', t > 0.25);
   chapters.forEach((el, i) => {
-    const o = THREE.MathUtils.clamp((0.62 - Math.abs(t - (i + 1))) / 0.3, 0, 1);
+    const o = THREE.MathUtils.clamp((0.48 - Math.abs(t - (i + 1))) / 0.2, 0, 1);
     el.firstElementChild.style.setProperty('--o', o.toFixed(3));
     el.firstElementChild.style.visibility = o ? 'visible' : 'hidden';
     ticks[i].setAttribute('aria-current', Math.round(t) === i + 1);

@@ -9,14 +9,12 @@ h1, h2 { font-weight:300; line-height:.9; text-transform:uppercase; letter-spaci
 
 .hero { height:130vh; }
 .title { position:absolute; left:0; right:0; top:100vh; transform:translateY(-100%); padding:0 4vw 4vh; text-align:center; text-shadow:0 0 30px #000; }
-.title small { display:block; text-transform:uppercase; letter-spacing:.3em; font-size:clamp(.8rem,1.4vw,1.2rem); }
 .title h1 { font-size:clamp(4.5rem,min(19vw,27vh),17rem); }
 .title p { font-size:clamp(1.35rem,2.1vw,1.9rem); font-weight:500; }
 
 #cue, #mark { position:fixed; z-index:2; left:0; right:0; top:3vh; text-align:center; text-transform:uppercase; pointer-events:none; transition:opacity .6s; }
 #cue { font-size:1rem; letter-spacing:.06em; }
 #mark { font-size:1.5rem; opacity:0; }
-#mark small { display:block; font-size:.55rem; line-height:1; letter-spacing:.3em; }
 .started #cue { opacity:0; }
 .started #mark { opacity:1; }
 
@@ -38,10 +36,20 @@ details p { margin-top:1rem; font-style:italic; font-size:clamp(1.3rem,1.7vw,1.5
 a { color:var(--ink); text-transform:uppercase; letter-spacing:.2em; font-size:.9rem; }
 :focus-visible { outline:1px solid var(--gold); outline-offset:4px; }
 
-#ticks { position:fixed; z-index:2; right:1.4vw; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:.4rem; }
+#ticks { position:fixed; z-index:2; left:1.4vw; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:.4rem; }
 #ticks button { width:28px; height:14px; border:0; background:none; cursor:pointer; position:relative; }
-#ticks button::after { content:''; position:absolute; right:0; top:6px; width:10px; height:1px; background:var(--ink); opacity:.35; transition:.3s; }
+#ticks button::after { content:''; position:absolute; left:0; top:6px; width:10px; height:1px; background:var(--ink); opacity:.35; transition:.3s; }
 #ticks button[aria-current='true']::after { width:26px; opacity:1; background:var(--gold); }
+
+/* altitude: climbs toward the sun, then drops to the sea. --h is 0..1 */
+#altitude { position:fixed; z-index:2; right:2.6vw; top:50%; width:1px; height:44vh; transform:translateY(-50%); background:rgba(243,233,216,.22); pointer-events:none; opacity:0; transition:opacity .8s; }
+.started #altitude { opacity:1; }
+#altitude i { position:absolute; left:0; bottom:0; width:1px; height:calc(var(--h,0) * 100%); background:linear-gradient(transparent, var(--gold)); }
+#altitude b { position:absolute; left:-3px; bottom:calc(var(--h,0) * 100% - 3.5px); width:7px; height:7px; border-radius:50%; background:var(--gold); box-shadow:0 0 12px 2px rgba(255,160,60,.7); }
+#altitude span { position:absolute; left:50%; transform:translateX(-50%); font-size:.8rem; font-weight:500; letter-spacing:.24em; text-indent:.24em; text-transform:uppercase; opacity:.7; }
+#altitude .top { bottom:calc(100% + .8rem); }
+#altitude .bottom { top:calc(100% + .8rem); }
+@media (max-width:760px) { #altitude { right:5vw; height:28vh; top:40%; } #altitude span { font-size:.65rem; } }
 
 #loader { position:fixed; z-index:3; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#000; text-align:center; transition:opacity 1s, visibility 1s; }
 #wings { width:min(78vw,34rem); height:auto; overflow:visible; transition:transform 1.4s cubic-bezier(.7,0,.2,1), opacity .9s; }
@@ -89,10 +97,10 @@ body:not(.ready) #sound { opacity:0; visibility:hidden; }
 /* opening: the title rises once the visitor enters */
 .title > * { opacity:0; transform:translateY(40px); transition:opacity 1.2s, transform 1.4s cubic-bezier(.2,.8,.2,1); }
 .ready .title > * { opacity:1; transform:none; }
-.ready .title > :nth-child(1) { transition-delay:.7s; }
-.ready .title > :nth-child(2) { transition-delay:.85s; }
-.ready .title > :nth-child(3) { transition-delay:1.05s; }
+.ready .title > :nth-child(1) { transition-delay:.75s; }
+.ready .title > :nth-child(2) { transition-delay:1.05s; }
 body:not(.ready) :is(#cue, #ticks) { opacity:0; }
+body:not(.ready) #altitude { opacity:0; }
 #ticks { transition:opacity 1s 1.4s; }
 
 @media (prefers-reduced-motion:reduce) {
@@ -120,7 +128,7 @@ body:not(.ready) :is(#cue, #ticks) { opacity:0; }
 
 /* sideways story behind "Read more" */
 html:has(dialog[open]) { overflow:hidden; }
-html:has(dialog[open]) :is(main, #mark, #ticks, #sound, #cue) { opacity:0; }   /* no page text ghosting through */
+html:has(dialog[open]) :is(main, #mark, #ticks, #sound, #cue, #altitude) { opacity:0; }   /* no page text ghosting through */
 .story { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; border:0; overflow:hidden; background:rgba(0,0,0,.94); color:var(--ink); }
 .story::backdrop { background:#000; opacity:.4; }
 .story[open] { animation:story-in .6s ease both; }
@@ -143,3 +151,6 @@ html:has(dialog[open]) :is(main, #mark, #ticks, #sound, #cue) { opacity:0; }   /
 .progress i { display:block; height:100%; background:var(--gold); transform-origin:left; transform:scaleX(0); }
 .story .grain { z-index:2; }
 @media (prefers-reduced-motion:reduce) { .story[open] { animation:none; } }
+
+/* a soft pool of shade so the Fracture text stays readable inside the feather burst */
+@media (min-width:761px) { #fracture > div { background:radial-gradient(ellipse 58% 34% at 45% 50%, rgba(0,0,0,.78) 40%, transparent 100%); } }

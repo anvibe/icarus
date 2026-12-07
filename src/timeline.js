@@ -31,9 +31,9 @@ const KEYS = [
 const ease = (x) => x * x * (3 - 2 * x);
 const out = {};
 
-// Stops whose camera move swings around the sculpture. A straight line from
-// Ascent (behind) to Sun (in front) would pass right through a wing.
-const ORBIT = new Set([2]);
+// Stops whose camera move swings around the sculpture. A straight line between the
+// views in front and Ascent (behind) would pass right through a wing.
+const ORBIT = new Set([1, 2]);
 
 // Interpolates angle, distance and height of the camera around its target.
 function orbit(a, b, f, look) {

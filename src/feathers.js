@@ -5,8 +5,7 @@ const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const { clamp, smoothstep, lerp } = THREE.MathUtils;
 
 // A closed, slightly cupped blade: length 1 along +Y (quill at the bottom), raised shaft, split vane.
-function featherGeometry({ width, lean, curl, notches }) {
-  const NU = 18, NV = 56;
+export function featherGeometry({ width, lean, curl, notches }, NU = 18, NV = 56) {
   const pos = [], uv = [], index = [];
   for (const face of [1, -1]) {
     const first = pos.length / 3;
@@ -49,7 +48,7 @@ function featherGeometry({ width, lean, curl, notches }) {
 }
 
 // Normal map of the barbs: fine grooves sweeping from the shaft toward the tip.
-function barbNormals() {
+export function barbNormals() {
   const W = 256, H = 512;
   const height = new Float32Array(W * H);
   for (let y = 0; y < H; y++) {
@@ -79,7 +78,7 @@ function barbNormals() {
   return tex;
 }
 
-const SHAPES = [
+export const SHAPES = [
   { width: 0.15, lean: 0.5, curl: 0.05, notches: [[1, 0.55, 0.7], [-1, 0.38, 0.5]] },
   { width: 0.17, lean: -0.3, curl: 0.09, notches: [[1, 0.72, 0.5]] },
   { width: 0.12, lean: 0.8, curl: -0.04, notches: [[-1, 0.6, 0.65], [-1, 0.33, 0.4], [1, 0.45, 0.45]] },
@@ -89,7 +88,8 @@ const SHAPES = [
 /**
  * Feathers that come loose from the wing. Each one leaves from a real point on the
  * sculpture at the moment the melt reaches it, so the story is driven by the scroll.
- * spawns: [{ position, direction, release, reach }] — release is a timeline position.
+ * spawns: [{ position, direction, release, reach, burst }] — release is a timeline position.
+ * burst feathers are the explosion at Fracture: many, so they use a much lighter mesh.
  */
 export function createFeathers(spawns) {
   const group = new THREE.Group();
@@ -108,9 +108,10 @@ export function createFeathers(spawns) {
         totalEmissiveRadiance += vec3(1.8, 0.5, 0.04) * vHeat * pow(1.0 - smoothstep(0.0, 0.42, vAlong), 2.0);`);
   };
 
-  const sets = SHAPES.map((shape, k) => {
-    const list = spawns.filter((_, i) => i % SHAPES.length === k);
-    const geometry = featherGeometry(shape);
+  const kinds = [false, true].flatMap((burst) => SHAPES.map((shape, k) => ({ burst, shape, k })));
+  const sets = kinds.map(({ burst, shape, k }) => {
+    const list = spawns.filter((s) => !!s.burst === burst).filter((_, i) => i % SHAPES.length === k);
+    const geometry = burst ? featherGeometry(shape, 6, 22) : featherGeometry(shape);
     const heat = new THREE.InstancedBufferAttribute(new Float32Array(list.length), 1);
     geometry.setAttribute('heat', heat);
     const mesh = new THREE.InstancedMesh(geometry, material, list.length);
@@ -124,8 +125,12 @@ export function createFeathers(spawns) {
         along,
         axis: new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize(),
         spin: 1.2 + rand() * 3.5,
-        drift: new THREE.Vector3(Math.sign(s.position.x) * rand() * 0.35 + (rand() - 0.5) * 0.35, 0.2 + rand() * 0.85, (rand() - 0.4) * 0.7),
-        size: lerp(0.04, 0.12, s.reach) * (0.75 + rand() * 0.45) * (k === 3 ? 0.65 : 1),
+        drift: burst
+          // thrown outward from the back, in every direction
+          ? s.direction.clone().multiplyScalar(0.15 + rand() * 0.55).add(new THREE.Vector3((rand() - 0.5) * 0.7, (rand() - 0.25) * 0.8, (rand() - 0.5) * 0.7))
+          : new THREE.Vector3(Math.sign(s.position.x) * rand() * 0.35 + (rand() - 0.5) * 0.35, 0.2 + rand() * 0.85, (rand() - 0.4) * 0.7),
+        rush: burst ? 2.4 : 0.8,   // how violently it leaves
+        size: lerp(0.04, 0.12, s.reach) * (0.75 + rand() * 0.45) * (k === 3 ? 0.65 : 1) * (burst ? 0.75 : 1),
         phase: rand() * 6.28,
       };
     });
@@ -140,7 +145,7 @@ export function createFeathers(spawns) {
         feathers.forEach((f, i) => {
           const age = Math.max(0, t - f.release);
           const free = Math.min(1, age * 3);
-          const carried = 1 - Math.exp(-age * 0.8);
+          const carried = 1 - Math.exp(-age * f.rush);
           dummy.position.copy(f.position).addScaledVector(f.drift, carried * 1.5);
           dummy.position.x += Math.sin(time * 0.7 + f.phase + age * 4) * 0.035 * free;
           dummy.position.y += Math.sin(time * 0.5 + f.phase * 2) * 0.018 * free;

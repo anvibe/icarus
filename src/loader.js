@@ -6,7 +6,7 @@ export function createLoader(calm, onStart) {
   const status = el.querySelector('.status');
   const button = el.querySelector('#enter');
   const quiet = el.querySelector('#enter-quiet');
-  const behind = document.querySelectorAll('main, #ticks');
+  const behind = document.querySelectorAll('main, #chapters');
   behind.forEach((node) => { node.inert = true; });
   scrollTo(0, 0);
   history.scrollRestoration = 'manual';

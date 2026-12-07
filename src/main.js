@@ -22,7 +22,6 @@ import { createSound } from './sound.js';
 import { createGrain } from './grain.js';
 import { createGallery } from './gallery.js';
 import { createLastFeather } from './lastfeather.js';
-import { createAltitude } from './altitude.js';
 import { createFriction } from './friction.js';
 
 const $ = (s) => document.querySelector(s);
@@ -35,7 +34,6 @@ for (const button of document.querySelectorAll('[data-story]')) {
   button.addEventListener('click', () => { story = gallery; gallery.open(); });
 }
 const sound = createSound($('#sound'));
-const altitude = createAltitude($('#altitude'));
 const lastFeather = createLastFeather();
 const loader = createLoader(calm, (withSound) => {
   entered = true;
@@ -149,11 +147,17 @@ function timeline() {
   return i + THREE.MathUtils.clamp((p - marks[i]) / (marks[i + 1] - marks[i]), 0, 1);
 }
 
-const ticks = chapters.map((el) => {
+// chapter feathers: six, fanned like a wing, each filling with molten gold as its chapter plays.
+// Click one to jump there; the name appears on hover or focus.
+const FEATHER = '<svg viewBox="0 0 24 64" aria-hidden="true"><path d="M13 1C20 9 23 22 20 35L16 36L19 39C17 46 14 50 12.8 53L12.5 63L11.4 63L11.3 53C7 49 3 41 3.5 31L8 30L4 26C5 15 8 7 13 1Z"/><path class="shaft" d="M13 8Q11.6 32 12 56"/></svg>';
+const names = chapters.map((el, i) => {
   const b = document.createElement('button');
-  b.setAttribute('aria-label', el.querySelector('h2').textContent);
+  b.type = 'button';
+  b.innerHTML = `<span></span>${FEATHER}${FEATHER}`;
+  b.firstChild.textContent = el.querySelector('h2').textContent;
+  b.style.setProperty('--i', i - 2.5);   // place in the fan
   b.onclick = () => scrollTo({ top: el.offsetTop + (el.offsetHeight - innerHeight) / 2, behavior: calm ? 'auto' : 'smooth' });
-  $('#ticks').append(b);
+  $('#chapters').append(b);
   return b;
 });
 $('#again').onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); };
@@ -238,13 +242,13 @@ renderer.setAnimationLoop((now) => {
   if (dark < 1) composer.render();
   else renderer.clear();
   if (dark > 0) lastFeather.render(renderer, camera.aspect, t, time, dark);
-  altitude.update(t);
 
   document.body.classList.toggle('started', t > 0.25);
   chapters.forEach((el, i) => {
     const o = THREE.MathUtils.clamp((0.48 - Math.abs(t - (i + 1))) / 0.2, 0, 1);
     el.firstElementChild.style.setProperty('--o', o.toFixed(3));
     el.firstElementChild.style.visibility = o ? 'visible' : 'hidden';
-    ticks[i].setAttribute('aria-current', Math.round(t) === i + 1);
+    names[i].setAttribute('aria-current', Math.round(t) === i + 1);
+    names[i].style.setProperty('--f', THREE.MathUtils.clamp(t - i - 0.5, 0, 1).toFixed(3));
   });
 });

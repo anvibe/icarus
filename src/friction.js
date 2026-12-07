@@ -1,6 +1,6 @@
 // Heavy scrolling: the wheel pushes against weight and the page keeps gliding after it.
-// Only wheels and trackpads are intercepted. Keyboard, scrollbar, chapter marks and
-// touch stay native, and nothing changes for visitors who prefer reduced motion.
+// Only wheels and trackpads are intercepted. Keyboard, scrollbar, the chapter list
+// and touch stay native, and nothing changes for visitors who prefer reduced motion.
 const WEIGHT = 0.55;   // how much of each wheel step counts (lower = heavier)
 const GLIDE = 2.8;     // how fast the page catches up (lower = longer glide)
 const LEAD = 0.7;      // furthest it can run ahead, in screens, so a flick cannot skip chapters
@@ -13,7 +13,7 @@ export function createFriction(calm, timeline) {
   function stop() { cancelAnimationFrame(frame); frame = 0; }
 
   function glide(now) {
-    // something else moved the page (keys, scrollbar, a chapter mark): let it
+    // something else moved the page (keys, scrollbar, a link): let it
     if (Math.abs(scrollY - written) > 2) return stop();
     const dt = Math.min(Math.max(0, now - last) / 1000, 0.05);
     last = now;
@@ -24,7 +24,7 @@ export function createFriction(calm, timeline) {
     frame = done ? 0 : requestAnimationFrame(glide);
   }
 
-  // a click or key press may start its own scroll (chapter marks, Fly again): hand over at once
+  // a click or key press may start its own scroll (chapter list, Fly again): hand over at once
   for (const type of ['pointerdown', 'keydown', 'click']) addEventListener(type, stop, true);
 
   addEventListener('wheel', (e) => {

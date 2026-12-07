@@ -23,6 +23,7 @@ import { createGrain } from './grain.js';
 import { createGallery } from './gallery.js';
 import { createLastFeather } from './lastfeather.js';
 import { createAltitude } from './altitude.js';
+import { createFriction } from './friction.js';
 
 const $ = (s) => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -169,6 +170,8 @@ function resize() {
 addEventListener('resize', resize);
 new ResizeObserver(measure).observe($('main'));
 resize();
+
+createFriction(calm, timeline);
 
 // ---- frame ----
 const clock = new THREE.Timer();

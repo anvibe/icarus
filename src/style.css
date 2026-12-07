@@ -130,7 +130,7 @@ html:has(dialog[open]) :is(main, #mark, #ticks, #sound, #cue) { opacity:0; }   /
 .track > * { flex:none; }
 .track > header { width:min(30rem,80vw); }
 .track > header span { color:var(--gold); font-style:italic; font-size:1.4rem; font-weight:500; }
-.track > header h2 { font-size:clamp(3.5rem,9vw,8rem); margin:.4rem 0 1.4rem; }
+.track > header h2 { font-size:clamp(3rem,6vw,5.5rem);margin:.4rem 0 1.4rem; }
 .track > header p { font-size:clamp(1.35rem,2vw,1.8rem); font-weight:500; line-height:1.4; }
 .track > header small { display:block; margin-top:2rem; color:var(--gold); text-transform:uppercase; letter-spacing:.24em; font-size:.9rem; }
 .track figure { width:min(56vh,82vw); }

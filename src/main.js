@@ -1,0 +1,225 @@
+import '@fontsource/cormorant-garamond/300.css';
+import '@fontsource/cormorant-garamond/400.css';
+import '@fontsource/cormorant-garamond/400-italic.css';
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/500-italic.css';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { createEmbers, createSun } from './effects.js';
+import { createFeathers } from './feathers.js';
+import { markWings, marble, meltPoint, createDrips, waxUniforms } from './wax.js';
+import { createRig } from './rig.js';
+import { sample } from './timeline.js';
+import { scanSolid, createWireframe, updateScan } from './scan.js';
+import { createLoader } from './loader.js';
+import { createSound } from './sound.js';
+import { createGrain } from './grain.js';
+import { createGallery } from './gallery.js';
+
+const $ = (s) => document.querySelector(s);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let intro = 0, entered = false;   // opening camera move, 0..1
+createGrain();
+let story = null;   // the open "Read more" gallery, which pauses the scene behind it
+for (const button of document.querySelectorAll('[data-story]')) {
+  const gallery = createGallery(document.getElementById(button.dataset.story), calm);
+  button.addEventListener('click', () => { story = gallery; gallery.open(); });
+}
+const sound = createSound($('#sound'));
+const loader = createLoader(calm, (withSound) => {
+  entered = true;
+  if (withSound) sound.set(true);
+});
+
+const renderer = new THREE.WebGLRenderer({ canvas: $('#stage'), antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(35, 1, 0.02, 30);
+
+const key = new THREE.DirectionalLight(0xfff1dc, 1);
+const rim = new THREE.DirectionalLight(0xff9438, 1);
+const fill = new THREE.DirectionalLight(0x8fa4c8, 0.07);
+fill.position.set(-2, -0.5, 1);
+scene.add(key, rim, fill);
+
+const figure = new THREE.Group();   // everything that falls together
+scene.add(figure);
+const sun = createSun(); scene.add(sun.object);
+const embers = createEmbers(); scene.add(embers.object);
+
+// glow around the molten edge
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.3, 0.3, 2.4);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+let rig, skin, wire, feathers, drips;
+
+const draco = new DRACOLoader().setDecoderPath('/draco/');
+new GLTFLoader().setDRACOLoader(draco).load('/models/icarus.glb', (gltf) => {
+  skin = gltf.scene.getObjectByName('Icarus');
+  skin.frustumCulled = false;
+  marble(skin.material);
+  scanSolid(skin.material);
+  wire = createWireframe(gltf.scene.getObjectByName('IcarusWire'));
+  gltf.scene.updateMatrixWorld(true);
+  const wingness = markWings(skin);
+  figure.add(gltf.scene);
+  rig = createRig(gltf.scene);
+  feathers = createFeathers(spawnPoints(wingness));
+  drips = createDrips(skin, wingness);
+  scene.add(feathers.object, drips.object);
+  loader.done();
+}, (e) => {
+  if (e.total) loader.progress(e.loaded / e.total);
+}, (err) => {
+  console.error(err);
+  loader.fail('The sculpture could not be loaded. Please reload the page.');
+});
+
+function placeFigure(s, time) {
+  figure.position.y = s.drop + Math.sin(time * 0.8) * 0.008;
+  figure.rotation.set(s.tip, s.spin, s.roll);
+}
+
+// For each loose feather: where on the wing it leaves, and at which point of the scroll.
+function spawnPoints(wingness, count = 260) {
+  const pool = [];
+  for (let i = 0; i < wingness.length; i++) if (wingness[i] > 0.2) pool.push(i);
+  const meltTimes = [];
+  for (let t = 0; t <= 7; t += 0.02) meltTimes.push([t, sample(t).melt]);
+  const root = new THREE.Vector3(), position = new THREE.Vector3();
+  const spawns = [];
+  for (let n = 0; n < count; n++) {
+    const vertex = pool[(n * 7919 + 13) % pool.length];
+    const reach = wingness[vertex];
+    // a few leave early, loosened by the sun; the rest as the edge reaches them
+    const early = n % 23 === 0;
+    const hit = meltTimes.find(([, m]) => m >= meltPoint(reach) - 0.06);
+    const release = early ? 2.7 + (n % 7) * 0.09 : (hit ? hit[0] : 6.9) + ((n % 11) - 5) * 0.03;
+    const s = sample(release);
+    placeFigure(s, 0);
+    rig.update(s, 0);
+    figure.updateMatrixWorld(true);
+    skin.getVertexPosition(vertex, position).applyMatrix4(skin.matrixWorld);
+    root.set(0, 0.14, -0.08).applyMatrix4(figure.matrixWorld);
+    spawns.push({ position: position.clone(), direction: position.clone().sub(root).normalize(), release, reach });
+  }
+  return spawns;
+}
+
+// ---- scroll ----
+const chapters = [...document.querySelectorAll('.chapter')];
+const stops = [$('.hero'), ...chapters, $('.end')];
+let marks = [];
+function measure() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  // scroll position (0..1) at which each stop is centred
+  marks = stops.map((el, i) => {
+    if (i === 0) return 0;
+    if (i === stops.length - 1) return 1;
+    return (el.offsetTop + (el.offsetHeight - innerHeight) / 2) / max;
+  });
+}
+// scroll -> timeline position: 0 = hero, 1..6 = chapters, 7 = end
+function timeline() {
+  const p = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  let i = 0;
+  while (i < marks.length - 2 && p > marks[i + 1]) i++;
+  return i + THREE.MathUtils.clamp((p - marks[i]) / (marks[i + 1] - marks[i]), 0, 1);
+}
+
+const ticks = chapters.map((el) => {
+  const b = document.createElement('button');
+  b.setAttribute('aria-label', el.querySelector('h2').textContent);
+  b.onclick = () => scrollTo({ top: el.offsetTop + (el.offsetHeight - innerHeight) / 2, behavior: calm ? 'auto' : 'smooth' });
+  $('#ticks').append(b);
+  return b;
+});
+$('#again').onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); };
+
+let width = 0, height = 0;
+function resize() {
+  width = innerWidth; height = $('#stage').clientHeight;
+  renderer.setSize(width, height, false);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(width, height);
+  camera.aspect = width / height;
+  measure();
+}
+addEventListener('resize', resize);
+new ResizeObserver(measure).observe($('main'));
+resize();
+
+// ---- frame ----
+const clock = new THREE.Timer();
+clock.connect(document);
+const target = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0);
+const down = new THREE.Quaternion();
+let t = timeline();
+
+renderer.setAnimationLoop((now) => {
+  clock.update(now);
+  if (story?.isOpen) return;
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const time = calm ? 0 : clock.getElapsed();
+  t = calm ? timeline() : THREE.MathUtils.damp(t, timeline(), 4, dt);
+  const s = sample(t);
+  if (entered) intro = calm ? 1 : Math.min(1, intro + dt / 3.2);
+  const reveal = 1 - Math.pow(1 - intro, 3);   // ease out
+
+  // camera: pull back on narrow screens, slide the sculpture away from the text
+  const narrow = width < 760;
+  const back = Math.max(1, (narrow ? 0.95 : 1.1) / camera.aspect);
+  target.fromArray(s.look);
+  camera.position.fromArray(s.eye).sub(target).multiplyScalar(back * (1 - (1 - reveal) * 0.45));
+  camera.position.applyAxisAngle(UP, (1 - reveal) * -0.9).add(target);
+  camera.lookAt(target);
+  camera.setViewOffset(width, height, narrow ? 0 : s.shift * width, narrow ? Math.abs(s.shift) * height * 0.8 : 0, width, height);
+
+  key.position.fromArray(s.keyPos);
+  key.intensity = s.key;
+  rim.position.set(0.6, 1.2, -1.6);
+  rim.intensity = s.rim;
+  renderer.toneMappingExposure = s.exposure * (0.05 + 0.95 * reveal);
+
+  placeFigure(s, time);
+  waxUniforms.melt.value = s.melt;
+  waxUniforms.waxTime.value = time;
+
+  rig?.update(s, time);
+  if (skin) {
+    figure.updateMatrixWorld(true);
+    waxUniforms.waxDown.value.set(0, -1, 0).applyQuaternion(skin.getWorldQuaternion(down).invert());
+    drips.update(s.melt, t, time);
+    feathers.update(t, time);
+  }
+  sun.update(s.sun, camera);
+  embers.update(time, s.embers);
+  sound.update(t);
+  const scanning = updateScan(t);
+  if (wire) wire.visible = scanning;
+  bloom.enabled = scanning || s.melt > 0.01;
+  composer.render();
+
+  document.body.classList.toggle('started', t > 0.25);
+  chapters.forEach((el, i) => {
+    const o = THREE.MathUtils.clamp((0.62 - Math.abs(t - (i + 1))) / 0.3, 0, 1);
+    el.firstElementChild.style.setProperty('--o', o.toFixed(3));
+    el.firstElementChild.style.visibility = o ? 'visible' : 'hidden';
+    ticks[i].setAttribute('aria-current', Math.round(t) === i + 1);
+  });
+});

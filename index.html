@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Icarus — The beauty of falling</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <canvas id="stage" aria-label="3D sculpture of Icarus that moves as you scroll"></canvas>
+  <div id="loader">
+    <svg id="wings" viewBox="-190 -4 380 216" aria-hidden="true">
+      <defs>
+        <g id="wing"><path d="M22 128C21.3 142.9 24.2 168 29.8 186.4C33.7 196.4 38.4 198.9 40 197C43.3 193.9 44.1 185.6 40.8 173.2C35.4 154 27.4 137.6 22 128Z"/><path class="shaft" d="M24.2 136.3Q30.7 166.3 38 190.1"/><path d="M28 122C29.8 140.4 37.2 170.9 46.7 193C52.7 204.9 58.5 207.5 60 205C63.2 200.9 62.7 190.6 56.9 175.7C47.5 152.6 35.7 133.3 28 122Z"/><path class="shaft" d="M31.8 132Q44.3 168.2 56.6 196.8"/><path d="M36 115C40.8 135.4 53.6 168.7 67.4 192.3C76 204.9 82.8 207 84 204C87 199 84.8 187.5 76.1 171.5C62.2 146.8 46.3 126.7 36 115Z"/><path class="shaft" d="M41.8 125.7Q61 164.7 79 195.2"/><path d="M46 106C53.4 127.3 71.1 161.2 88.7 184.6C99.4 197 107 198.4 108 195C110.7 189.2 107 177.2 95.8 161.2C78 136.6 58.5 117.1 46 106Z"/><path class="shaft" d="M53.4 116.7Q78.7 156 101.6 186.2"/><path d="M55 98C65.8 118.5 88.7 150.6 110.1 172C122.7 183.1 130.5 183.5 131 180C132.8 173.8 127.2 162.2 113.5 147.4C91.9 124.8 69.2 107.7 55 98Z"/><path class="shaft" d="M64.1 107.8Q95.5 144.3 123.2 171.9"/><path d="M62 92C74.9 111 101 140 124.4 158.6C138.1 168.1 145.9 167.5 146 164C147.1 157.7 140.3 146.8 125.2 133.9C101.3 114.1 77.1 99.9 62 92Z"/><path class="shaft" d="M72.1 100.6Q107.1 132.9 137.5 157"/><path d="M70 84C85.1 101.4 114.7 126.6 140.5 141.5C155.4 148.8 163.3 146.7 163 143C163.4 136.2 155.4 126.1 138.7 115.5C112.3 99.5 86.2 89.3 70 84Z"/><path class="shaft" d="M81.2 91.1Q120.1 118.1 153.6 137.3"/><path d="M78 78C95.3 91.4 127.8 109.1 154.6 117.7C170 121.4 176.9 117.5 176 114C175.1 107.3 165.8 99.4 148.2 92.9C120.5 83.4 94.1 79.5 78 78Z"/><path class="shaft" d="M89.8 82.3Q131.2 99.6 166.1 110.6"/><path d="M86 70C104.1 79.7 136.8 90.6 162.9 93.8C177.6 94.4 183.4 89.3 182 86C180.1 79.6 170.2 73.7 153 70.8C126 66.9 101.1 68.3 86 70Z"/><path class="shaft" d="M97.5 71.9Q138.5 80.7 172.4 84.6"/><path d="M94 62C111.7 66.6 142.2 69.1 165.3 66.1C178.1 63.4 181.9 57.6 180 55C177 49.7 167.2 46.7 151.7 47.9C127.7 50.4 106.6 57.1 94 62Z"/><path class="shaft" d="M104.3 61.2Q141.4 59.9 171.4 55.9"/><path d="M100 56C116.6 55.5 143.7 49.9 163.1 41.4C173.5 35.8 175.4 29.8 173 28C169 24.2 159.7 24 146.6 29C126.3 37.3 109.7 48.5 100 56Z"/><path class="shaft" d="M108.8 52.6Q140.7 42.1 165.8 31"/><path d="M100 56C113.8 49.6 134.8 35 148.3 20.8C155.1 12.4 154.6 6.6 152 6C147.3 4.3 139.4 7.5 130.1 16.5C115.8 30.8 105.6 46.2 100 56Z"/><path class="shaft" d="M106.2 50Q129.6 29.5 146.9 11.1"/><path d="M20 122C19.1 132.3 21 149.3 25.5 161.6C28.6 168.1 32.6 169.4 34 168C36.9 165.6 37.7 159.8 35.2 151.5C31 138.8 24.4 128.2 20 122Z"/><path class="shaft" d="M21.7 127.5Q26.6 147.6 32.5 163.4"/><path d="M26 115C26.4 126.9 30.8 146.2 37.4 159.7C41.8 166.8 46.6 167.8 48 166C51 162.9 51.2 156.2 47.2 147C40.7 132.9 31.9 121.5 26 115Z"/><path class="shaft" d="M28.6 121.1Q36.9 143.6 45.7 161"/><path d="M34 107C36.4 119.5 44.2 139.2 53.3 152.6C58.9 159.6 63.9 160.1 65 158C67.5 154.4 66.5 147.3 60.9 138.1C51.9 124.1 41 113.2 34 107Z"/><path class="shaft" d="M37.7 113.1Q50 135.7 61.8 153"/><path d="M43 99C46.9 111.3 57 130.3 67.6 142.8C74.1 149.2 79.2 149.2 80 147C82.1 143.1 80.2 136.1 73.5 127.5C62.9 114.3 50.8 104.5 43 99Z"/><path class="shaft" d="M47.4 104.8Q62.3 126.2 76.2 142.3"/><path d="M52 91C57.7 102.7 70.6 120.4 83 131.4C90.5 137 95.5 136.3 96 134C97.5 129.8 94.6 123.1 86.7 115.4C74.1 103.6 60.6 95.4 52 91Z"/><path class="shaft" d="M57.3 96.2Q75.3 115.6 91.5 129.8"/><path d="M61 83C68.2 93.6 83.3 108.8 97 117.6C105 121.8 109.8 120.3 110 118C110.9 113.7 107.1 107.6 98.3 101.3C84.3 91.8 70 86 61 83Z"/><path class="shaft" d="M66.9 87.2Q87.2 103.3 105 114.6"/><path d="M70 74C78.3 83 94.5 94.9 108.7 101C116.8 103.6 121.1 101.3 121 99C121.2 94.7 116.9 89.4 107.7 84.9C93.2 78.3 78.9 75.2 70 74Z"/><path class="shaft" d="M76.1 77Q97.5 88.9 115.8 96.6"/><path d="M80 66C88.9 72.1 105.3 79.4 118.7 82C126.3 82.7 129.6 79.9 129 78C128.4 74.2 123.6 70.5 114.7 68.4C100.9 65.4 87.9 65.4 80 66Z"/><path class="shaft" d="M85.9 67.4Q106.7 73.7 124.1 76.9"/><path d="M90 58C99 60.7 114.6 62.3 126.4 60.9C133 59.6 135 56.4 134 55C132.5 52.1 127.5 50.3 119.6 50.9C107.3 52 96.5 55.5 90 58Z"/><path class="shaft" d="M95.3 57.6Q114.3 57.3 129.6 55.4"/><path d="M16 120C15 126 15.6 135.8 18.3 142.6C20.2 146.3 23 146.9 24 146C26.1 144.5 26.9 141.1 25.5 136.4C23 129.2 18.9 123.4 16 120Z"/><path d="M22 111C21.8 118.2 24.3 129.6 28.6 137.1C31.5 141.1 34.9 141.2 36 140C38.3 137.8 38.6 133.7 36.1 128.5C31.9 120.5 26 114.4 22 111Z"/><path d="M29 102C30.1 109.5 34.5 120.8 40.1 128C43.7 131.7 47.1 131.4 48 130C49.9 127.5 49.6 123.2 46.1 118.2C40.6 110.5 33.6 105 29 102Z"/><path d="M37 94C39.2 101.2 45.2 111.8 51.9 118.2C56 121.3 59.4 120.5 60 119C61.5 116.2 60.5 112 56.4 107.5C49.7 100.8 42 96.3 37 94Z"/><path d="M46 86C49.1 92.8 56.5 102.2 63.9 107.4C68.4 109.9 71.6 108.6 72 107C73.1 104 71.6 100.1 66.9 96.3C59.4 90.7 51.2 87.5 46 86Z"/><path d="M55 78C59.1 84.2 67.9 92.5 76 96.6C80.9 98.4 83.8 96.6 84 95C84.6 91.9 82.5 88.2 77.3 85.2C69 80.7 60.4 78.7 55 78Z"/><path d="M65 69C70.2 74 80.2 80.3 88.8 83C93.7 84.1 96.2 82.4 96 81C96 78.3 93.2 75.4 87.6 73.2C78.8 70.1 70.3 69.2 65 69Z"/><path d="M75 61C80.8 64.7 91.3 68.7 99.7 69.5C104.5 69.6 106.4 67.3 106 66C105.5 63.4 102.3 61.1 96.8 60.2C88 59.1 79.9 60 75 61Z"/><path d="M85 53C91 54.6 101.4 55.3 109.2 54.1C113.4 53.1 114.7 50.9 114 50C112.9 48.1 109.6 47 104.4 47.6C96.3 48.6 89.2 51.2 85 53Z"/><path d="M10 130C16 104 50 76 76 54C92 40 108 26 122 22C130 21 130 30 122 36C106 48 92 62 76 76C56 94 34 108 24 132C18 142 8 140 10 130Z"/></g>
+        <g id="pair"><use href="#wing"/><use href="#wing" transform="scale(-1 1)"/></g>
+        <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="210" x2="0" y2="0">
+          <stop offset="0" stop-color="#7a4616"/><stop offset=".55" stop-color="#c88a3a"/><stop offset="1" stop-color="#f6ead2"/>
+        </linearGradient>
+        <clipPath id="level"><path id="wave" d=""/></clipPath>
+      </defs>
+      <use href="#pair" class="empty"/>
+      <g clip-path="url(#level)"><use href="#pair" class="full"/></g>
+    </svg>
+    <div class="gate">
+      <div class="status" role="progressbar" aria-label="Loading the sculpture" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <p>Casting the wax</p>
+        <span>0%</span>
+      </div>
+      <div class="choices">
+        <button id="enter" type="button" disabled><i>Start with sound</i></button>
+        <button id="enter-quiet" type="button" disabled>Continue without sound</button>
+      </div>
+    </div>
+  </div>
+
+  <button id="sound" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Sound off</span></button>
+  <header id="mark"><small>the</small> ICARUS</header>
+  <p id="cue"><em>Scroll</em> to begin the fall</p>
+  <nav id="ticks" aria-label="Chapters"></nav>
+
+  <main>
+    <section class="hero">
+      <div class="title">
+        <small>The Fall of</small>
+        <h1>ICARUS</h1>
+        <p>The beauty of falling — <em>after Ovid</em></p>
+      </div>
+    </section>
+
+    <section class="chapter left" id="dream"><div>
+      <span>01</span><h2>Dream</h2>
+      <p>Held in the dark before the first beat of the wings, he looks only upward.</p>
+      <button class="more" type="button" data-story="story-dream" aria-haspopup="dialog">Read more</button>
+    </div></section>
+
+    <section class="chapter right" id="ascent"><div>
+      <span>02</span><h2>Ascent</h2>
+      <p>Feathers laid in rows, bound with thread and wax, learn the weight of the air.</p>
+      <button class="more" type="button" data-story="story-ascent" aria-haspopup="dialog">Read more</button>
+    </div></section>
+
+    <section class="chapter left" id="sun"><div>
+      <span>03</span><h2>Sun</h2>
+      <p>Gold on the chest, gold on the open hands. The warning is very far below.</p>
+      <button class="more" type="button" data-story="story-sun" aria-haspopup="dialog">Read more</button>
+    </div></section>
+
+    <section class="chapter right" id="fracture"><div>
+      <span>04</span><h2>Fracture</h2>
+      <p>The wax softens. One feather leaves, then a hundred.</p>
+      <button class="more" type="button" data-story="story-fracture" aria-haspopup="dialog">Read more</button>
+    </div></section>
+
+    <section class="chapter left" id="fall"><div>
+      <span>05</span><h2>Fall</h2>
+      <p>You are the one scrolling. You decide how fast he falls.</p>
+      <button class="more" type="button" data-story="story-fall" aria-haspopup="dialog">Read more</button>
+    </div></section>
+
+    <section class="chapter right" id="silence"><div>
+      <span>06</span><h2>Silence</h2>
+      <p>Daedalus found only feathers on the waves.</p>
+      <button class="more" type="button" data-story="story-silence" aria-haspopup="dialog">Read more</button>
+    </div></section>
+
+    <section class="end"><div>
+      <h2>ICARUS</h2>
+      <a href="#top" id="again">Fly again</a>
+    </div></section>
+  </main>
+
+  <dialog class="story" id="story-dream" aria-labelledby="story-dream-title">
+    <button class="story-close" type="button" data-close>Close</button>
+    <div class="track" tabindex="0">
+      <header>
+        <span>01</span>
+        <h2 id="story-dream-title">Dream</h2>
+        <p>In Crete, the craftsman Daedalus and his son Icarus were held by King Minos. Land and sea were closed to them. The sky was not.</p>
+        <small>Scroll &rarr;</small>
+      </header>
+      <figure>
+        <div><img src="/images/dream-1.webp" alt="A marble labyrinth seen from above at night, lit by one warm light" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>Daedalus built the labyrinth for King Minos, so cunningly that he could barely find his own way out.</figcaption>
+      </figure>
+      <figure>
+        <div><img src="/images/dream-2.webp" alt="Marble hands binding rows of feathers with thread and wax" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>Feather by feather, from the shortest to the longest, bound with thread and wax.</figcaption>
+      </figure>
+      <figure>
+        <div><img src="/images/dream-3.webp" alt="A marble youth in the dark looking up at a narrow opening of golden sky" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>Land and sea were closed to them. Above, the sky was still open.</figcaption>
+      </figure>
+      <footer><button class="more" type="button" data-close>Return to the fall</button></footer>
+    </div>
+    <div class="progress" aria-hidden="true"><i></i></div>
+  </dialog>
+
+  <dialog class="story" id="story-ascent" aria-labelledby="story-ascent-title">
+    <button class="story-close" type="button" data-close>Close</button>
+    <div class="track" tabindex="0">
+      <header>
+        <span>02</span>
+        <h2 id="story-ascent-title">Ascent</h2>
+        <p>Daedalus warned him to keep the middle course: too low and the spray would weigh the feathers down, too high and the sun would take them.</p>
+        <small>Scroll &rarr;</small>
+      </header>
+      <figure>
+        <div><img src="/images/ascent-1.webp" alt="A marble father fastening carved wings to his son’s shoulders" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>As he fitted the wings to his son’s shoulders, the father’s hands trembled.</figcaption>
+      </figure>
+      <figure>
+        <div><img src="/images/ascent-2.webp" alt="Two winged marble figures flying between a dark sea and a golden sun" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>Fly the middle way, he said: between the spray of the sea and the fire of the sun.</figcaption>
+      </figure>
+      <figure>
+        <div><img src="/images/ascent-3.webp" alt="A shepherd, a fisherman and a ploughman looking up in wonder" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>A fisherman, a shepherd and a ploughman looked up and took them for gods.</figcaption>
+      </figure>
+      <footer><button class="more" type="button" data-close>Return to the fall</button></footer>
+    </div>
+    <div class="progress" aria-hidden="true"><i></i></div>
+  </dialog>
+
+  <dialog class="story" id="story-sun" aria-labelledby="story-sun-title">
+    <button class="story-close" type="button" data-close>Close</button>
+    <div class="track" tabindex="0">
+      <header>
+        <span>03</span>
+        <h2 id="story-sun-title">Sun</h2>
+        <p>Ovid tells that the boy began to delight in his daring flight, left his guide behind and, drawn by desire for the sky, climbed higher.</p>
+        <small>Scroll &rarr;</small>
+      </header>
+      <figure>
+        <div><img src="/images/sun-1.webp" alt="The winged youth soaring upward with open arms" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>The boy began to delight in his daring wings.</figcaption>
+      </figure>
+      <figure>
+        <div><img src="/images/sun-2.webp" alt="The youth climbing while his father flies small and far below" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>He left his guide behind.</figcaption>
+      </figure>
+      <figure>
+        <div><img src="/images/sun-3.webp" alt="The youth silhouetted before an immense golden sun" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>Drawn by desire for the sky, he climbed higher.</figcaption>
+      </figure>
+      <footer><button class="more" type="button" data-close>Return to the fall</button></footer>
+    </div>
+    <div class="progress" aria-hidden="true"><i></i></div>
+  </dialog>
+
+  <dialog class="story" id="story-fracture" aria-labelledby="story-fracture-title">
+    <button class="story-close" type="button" data-close>Close</button>
+    <div class="track" tabindex="0">
+      <header>
+        <span>04</span>
+        <h2 id="story-fracture-title">Fracture</h2>
+        <p>The nearness of the sun melted the scented wax that held the wings. He beat his bare arms, and there was nothing left to hold the air.</p>
+        <small>Scroll &rarr;</small>
+      </header>
+      <figure>
+        <div><img src="/images/fracture-1.webp" alt="Close view of amber wax melting between carved feathers" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>The nearness of the sun softened the scented wax that held the feathers.</figcaption>
+      </figure>
+      <figure>
+        <div><img src="/images/fracture-2.webp" alt="Carved feathers breaking away and drifting in darkness" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>One feather leaves, then a hundred.</figcaption>
+      </figure>
+      <figure>
+        <div><img src="/images/fracture-3.webp" alt="The youth beating his nearly bare arms in the air" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>He beat his bare arms, and there was nothing left to hold the air.</figcaption>
+      </figure>
+      <footer><button class="more" type="button" data-close>Return to the fall</button></footer>
+    </div>
+    <div class="progress" aria-hidden="true"><i></i></div>
+  </dialog>
+
+  <dialog class="story" id="story-fall" aria-labelledby="story-fall-title">
+    <button class="story-close" type="button" data-close>Close</button>
+    <div class="track" tabindex="0">
+      <header>
+        <span>05</span>
+        <h2 id="story-fall-title">Fall</h2>
+        <p>Calling his father's name, he dropped into the water that would be named for him: the Icarian Sea.</p>
+        <small>Scroll &rarr;</small>
+      </header>
+      <figure>
+        <div><img src="/images/fall-1.webp" alt="The marble youth falling headlong, calling out" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>Falling, he called his father’s name.</figcaption>
+      </figure>
+      <figure>
+        <div><img src="/images/fall-2.webp" alt="A tiny falling figure high above a vast dark sea" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>The sea came up to meet him.</figcaption>
+      </figure>
+      <figure>
+        <div><img src="/images/fall-3.webp" alt="Dark water splashing and closing, lit with gold" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>The water that took him still carries his name: the Icarian Sea.</figcaption>
+      </figure>
+      <footer><button class="more" type="button" data-close>Return to the fall</button></footer>
+    </div>
+    <div class="progress" aria-hidden="true"><i></i></div>
+  </dialog>
+
+  <dialog class="story" id="story-silence" aria-labelledby="story-silence-title">
+    <button class="story-close" type="button" data-close>Close</button>
+    <div class="track" tabindex="0">
+      <header>
+        <span>06</span>
+        <h2 id="story-silence-title">Silence</h2>
+        <p>He cursed his own art, buried his son, and the island took the boy's name too: Icaria.</p>
+        <small>Scroll &rarr;</small>
+      </header>
+      <figure>
+        <div><img src="/images/silence-1.webp" alt="An old marble father searching above the empty sea" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>No longer a father, he called out: Icarus, where are you?</figcaption>
+      </figure>
+      <figure>
+        <div><img src="/images/silence-2.webp" alt="Pale feathers floating on black water" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>Then he saw the feathers on the waves.</figcaption>
+      </figure>
+      <figure>
+        <div><img src="/images/silence-3.webp" alt="A simple marble tomb on a rocky island shore at dusk" width="928" height="1152" loading="lazy" draggable="false"></div>
+        <figcaption>He buried his son, and the island took the boy’s name: Icaria.</figcaption>
+      </figure>
+      <footer><button class="more" type="button" data-close>Return to the fall</button></footer>
+    </div>
+    <div class="progress" aria-hidden="true"><i></i></div>
+  </dialog>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

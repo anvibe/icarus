@@ -1,0 +1,11 @@
+node_modules
+dist
+
+.DS_Store
+*.blend[0-9]
+__pycache__/
+.claude/settings.local.json
+# rebuildable with rig/rig.py
+rig/backup/
+rig/icarus_rigged.blend
+rig/icarus_rigged.glb

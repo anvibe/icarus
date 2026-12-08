@@ -76,12 +76,12 @@ a:hover { color:var(--gold); }
 
 /* chapter feathers, bottom right: a fan like a wing, each with its number and name.
    --i is the place in the fan, --f how full of gold (0..1) */
-#chapters { position:fixed; z-index:2; right:2.4vw; bottom:2vh; display:flex; align-items:flex-end; opacity:0; visibility:hidden; transition:opacity .8s, visibility .8s; }
+#chapters { position:fixed; z-index:2; right:calc(2.4vw + 10px); bottom:2vh; display:flex; align-items:flex-end; opacity:0; visibility:hidden; transition:opacity .8s, visibility .8s; }
 .started #chapters { opacity:1; visibility:visible; }
 /* shade behind the fan, to set it apart from the feathers in the scene */
 #chapters::before { content:''; position:absolute; z-index:-1; inset:-45px -60px -50px -70px; background:radial-gradient(closest-side, rgba(0,0,0,.9) 45%, rgba(0,0,0,.65) 70%, transparent); pointer-events:none; }
-/* on the last screen the shade would dim the credits beside it */
-.ended #chapters::before { display:none; }
+/* the story is over on the last screen: only the loose feathers remain. The menu and "Fly again" still lead back */
+.started.ended #chapters { opacity:0; visibility:hidden; }
 #chapters button { position:relative; width:74px; height:128px; padding:0; border:0; background:none; color:var(--ink); font:inherit; cursor:pointer; transform:translateY(calc(var(--i) * var(--i) * .8px)); }
 #chapters svg { position:absolute; left:50%; bottom:46px; width:28px; height:72px; margin-left:-14px; overflow:visible; transform-origin:50% 100%; rotate:calc(var(--i) * 6deg + 8deg); transition:transform .6s cubic-bezier(.2,.8,.2,1), filter .6s; }
 #chapters svg path { fill:rgba(0,0,0,.55); stroke:rgba(243,233,216,.5); stroke-width:.9; stroke-linejoin:round; }
@@ -105,7 +105,7 @@ a:hover { color:var(--gold); }
   #chapters button:not([aria-current='true'], :hover, :focus-visible) span { opacity:0; }
 }
 @media (max-width:760px) {
-  #chapters { right:36px; bottom:max(1vh, 10px); }
+  #chapters { right:46px; bottom:max(1vh, 10px); }
   #chapters::before { inset:-4px -30px -16px; }
   #chapters button { width:28px; height:78px; }
   #chapters svg { width:17px; height:45px; margin-left:-8.5px; bottom:30px; }

@@ -1,14 +1,16 @@
 # Icarus
 
+## ▶ [See it live: anvibe.github.io/icarus](https://anvibe.github.io/icarus/)
+
 *The beauty of falling, after Ovid.*
 
 A scroll-driven story in six chapters, told with a 3D marble sculpture whose wax wings melt as you fall. Built with [three.js](https://threejs.org/) and [Vite](https://vite.dev/), with no UI framework.
 
 Made by [Fausto Melchiorre](https://faustomelchiorre.com/).
 
-**[See it live](https://anvibe.github.io/icarus/)**
+## Download and run it yourself
 
-## Run it
+This is only needed if you want your own copy to change. To just see it, use the live link above.
 
 You need [Node.js](https://nodejs.org/) 22.12 or newer.
 
@@ -19,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Then open the address shown in the terminal (usually http://localhost:5173).
+The terminal then shows an address on your own computer (usually `http://localhost:5173`). Open it in your browser.
 
 To make a production build in `dist/`:
 

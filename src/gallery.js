@@ -12,6 +12,18 @@ export function createGallery(dialog, calm) {
   const grain = document.querySelector('.grain');
   if (grain) dialog.append(grain.cloneNode());
 
+  // clips play only while on screen (a closed story counts as off screen);
+  // with reduced motion they never start, and the still poster stays
+  if (!calm) {
+    const watch = new IntersectionObserver((entries) => {
+      for (const { target: video, isIntersecting } of entries) {
+        if (isIntersecting) video.play().catch(() => {});   // refused autoplay leaves the poster
+        else video.pause();
+      }
+    }, { threshold: 0.25 });
+    for (const video of track.querySelectorAll('video')) watch.observe(video);
+  }
+
   const max = () => track.scrollWidth - track.clientWidth;
   const clamp = (x) => Math.min(max(), Math.max(0, x));
 
@@ -19,7 +31,7 @@ export function createGallery(dialog, calm) {
     bar.style.transform = `scaleX(${max() ? track.scrollLeft / max() : 0})`;
     if (calm) return;
     // pictures drift slower than their frames
-    for (const img of track.querySelectorAll('img')) {
+    for (const img of track.querySelectorAll('img, video')) {
       const box = img.parentElement.getBoundingClientRect();
       const off = (box.left + box.width / 2 - innerWidth / 2) / innerWidth;
       img.style.transform = `translateX(${(off * -2.5).toFixed(2)}%) scale(1.06)`;

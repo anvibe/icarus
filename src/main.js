@@ -247,6 +247,7 @@ renderer.setAnimationLoop((now) => {
   if (dark > 0) lastFeather.render(renderer, camera.aspect, t, time, dark);
 
   document.body.classList.toggle('started', t > 0.25);
+  document.body.classList.toggle('ended', t > 6.3);
   chapters.forEach((el, i) => {
     const o = THREE.MathUtils.clamp((0.48 - Math.abs(t - (i + 1))) / 0.2, 0, 1);
     el.firstElementChild.style.setProperty('--o', o.toFixed(3));

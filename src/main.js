@@ -162,7 +162,7 @@ const names = chapters.map((el, i) => {
   $('#chapters').append(b);
   return b;
 });
-createMenu($('#menu-open'), $('#menu'), chapters, () => Math.round(timeline()) - 1, goTo);
+createMenu($('#menu-open'), $('#menu'), chapters, () => Math.round(timeline()) - 1, goTo, calm);
 $('#again').onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); };
 
 let width = 0, height = 0;

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 
 // Scroll positions (1 = Dream, 2 = Ascent, 3 = Sun) of the three changes of look.
-const SPREAD = [1.1, 1.8];   // wireframe grows out of the face until it covers the body
+const MASK = [0.72, 0.94];   // first it takes the face only, just as the camera comes close
+const SPREAD = [1.1, 1.8];   // then it grows out of the face until it covers the body
 const SWEEPS = [
   [2.12, 2.4],    // wireframe -> burnished gold, rising from the feet
   [2.74, 2.98],   // gold -> solid, as the sun ignites
@@ -10,12 +11,13 @@ const SWEEPS = [
 // scan.x: reach of the wireframe from the face. scan.y, scan.z: height of the two rising lines.
 export const scanUniforms = { scan: { value: new THREE.Vector3(0, -1, -1) } };
 const LOW = -0.58, HIGH = 0.58, REACH = 0.95;   // REACH: face to the farthest point
+const FACE = 0.085;                             // reach that covers just the face
 
 export function updateScan(t) {
   const step = ([a, b]) => THREE.MathUtils.smoothstep(t, a, b);
   const [gold, stone] = SWEEPS.map((range) => THREE.MathUtils.lerp(LOW, HIGH, step(range)));
-  scanUniforms.scan.value.set(step(SPREAD) * REACH, gold, stone);
-  return t > SPREAD[0] && t < SWEEPS[1][1];
+  scanUniforms.scan.value.set(step(MASK) * FACE + step(SPREAD) * (REACH - FACE), gold, stone);
+  return t > MASK[0] && t < SWEEPS[1][1];
 }
 
 // Which look a point has (0 solid, 1 wireframe, 2 gold) and how close it is to a scan line.

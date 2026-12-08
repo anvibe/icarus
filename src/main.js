@@ -71,8 +71,8 @@ composer.addPass(new OutputPass());
 
 let rig, skin, wire, feathers, drips;
 
-const draco = new DRACOLoader().setDecoderPath('/draco/');
-new GLTFLoader().setDRACOLoader(draco).load('/models/icarus.glb', (gltf) => {
+const draco = new DRACOLoader().setDecoderPath('draco/');
+new GLTFLoader().setDRACOLoader(draco).load('models/icarus.glb', (gltf) => {
   skin = gltf.scene.getObjectByName('Icarus');
   skin.frustumCulled = false;
   marble(skin.material);

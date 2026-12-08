@@ -2,7 +2,7 @@
 // Two stretches of one song are looped side by side: a restrained one and a full one.
 // The wings break with a crack and a rush of feathers; in Silence only a little wind is left.
 // Both effects are made here from noise, so there are no extra files.
-const URL = '/audio/icarus.mp3';
+const URL = 'audio/icarus.mp3';
 const CALM = [0, 40], FULL = [45, 75];   // seconds in the file; its fade-out is never reached
 const FADE = 3;                          // overlap at each repeat, so there is no seam or lull
 const BREAK = 3.6;                       // where on the timeline the wings crack

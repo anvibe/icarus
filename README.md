@@ -6,6 +6,8 @@ A scroll-driven story in six chapters, told with a 3D marble sculpture whose wax
 
 Made by [Fausto Melchiorre](https://faustomelchiorre.com/).
 
+**[See it live](https://anvibe.github.io/icarus/)**
+
 ## Run it
 
 You need [Node.js](https://nodejs.org/) 22.12 or newer.

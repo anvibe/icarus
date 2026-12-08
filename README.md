@@ -1,5 +1,7 @@
 # Icarus
 
+[![The opening screen: a winged marble Icarus above the title in gold](docs/hero.webp)](https://anvibe.github.io/icarus/)
+
 ## ▶ [See it live: anvibe.github.io/icarus](https://anvibe.github.io/icarus/)
 
 *The beauty of falling, after Ovid.*

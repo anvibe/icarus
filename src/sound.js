@@ -40,8 +40,15 @@ function createWing(holder) {
 }
 
 export function createSound(button) {
-  const file = fetch(URL).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status}`))));
-  file.catch(() => {});
+  // the song is fetched only after the sculpture, so it does not slow the opening
+  let file;
+  function fetchSong() {
+    if (!file) {
+      file = fetch(URL).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status}`))));
+      file.catch(() => {});
+    }
+    return file;
+  }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const draw = createWing(button.querySelector('i'));
   const levels = [0.5, 0.5, 0.5, 0.5, 0.5];
@@ -108,7 +115,7 @@ export function createSound(button) {
     air.start();
     slow.start();
 
-    buffer = await ctx.decodeAudioData((await file).slice(0));
+    buffer = await ctx.decodeAudioData((await fetchSong()).slice(0));
     const passes = [loop(CALM, calm), loop(FULL, full)];
     const schedule = () => passes.forEach((pass) => pass());
     schedule();
@@ -186,6 +193,7 @@ export function createSound(button) {
 
   return {
     set,
+    warm: fetchSong,
     update(t) {
       now = t;
       const crossed = before !== null && before < BREAK && t >= BREAK;

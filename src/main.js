@@ -89,6 +89,7 @@ new GLTFLoader().setDRACOLoader(draco).load('models/icarus.glb', (gltf) => {
   drips = createDrips(skin, wingness, 360);
   scene.add(feathers.object, drips.object);
   loader.done();
+  sound.warm();
 }, (e) => {
   if (e.total) loader.progress(e.loaded / e.total);
 }, (err) => {

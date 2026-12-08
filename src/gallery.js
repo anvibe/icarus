@@ -86,6 +86,7 @@ export function createGallery(dialog, calm) {
 
   return {
     open() {
+      for (const video of track.querySelectorAll('video[data-poster]')) { video.poster = video.dataset.poster; video.removeAttribute('data-poster'); }
       dialog.showModal();
       track.scrollLeft = track.scrollTop = target = position = extra = 0;
       paint();

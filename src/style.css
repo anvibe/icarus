@@ -220,7 +220,8 @@ html:has(dialog[open]) :is(main, #mark, #sound, #cue, #chapters, #flight, #menu-
 .track > header p { font-size:clamp(1.35rem,2vw,1.8rem); font-weight:500; line-height:1.4; }
 .track > header small { display:block; margin-top:2rem; color:var(--gold); text-transform:uppercase; letter-spacing:.24em; font-size:.9rem; }
 .track figure { width:min(56vh,82vw); }
-.track figure div { aspect-ratio:4/5; overflow:hidden; background:#0b0806; }
+/* the edges of each picture fade into the dark, so no rectangle shows */
+.track figure div { aspect-ratio:4/5; overflow:hidden; -webkit-mask:linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent); -webkit-mask-composite:source-in; mask:linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent); mask-composite:intersect; }
 .track :is(img, video) { display:block; width:100%; height:100%; object-fit:cover; transform:scale(1.06); }
 .track figcaption { margin-top:1.1rem; font-style:italic; font-weight:500; font-size:clamp(1.15rem,1.5vw,1.4rem); line-height:1.4; min-height:2.8em; }   /* two lines, so pictures line up */
 .track > footer { padding-right:6vw; }

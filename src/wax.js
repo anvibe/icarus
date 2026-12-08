@@ -44,8 +44,13 @@ export function marble(m) {
   m.color.setRGB(0.82, 0.77, 0.68);
   m.envMapIntensity = 0.025;
   m.side = THREE.DoubleSide;
+  melting(m, waxUniforms);
+}
+
+// The melt itself, for any material whose geometry has a 'wingness' attribute.
+export function melting(m, uniforms) {
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, waxUniforms);
+    Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
         attribute float wingness; uniform vec3 waxDown;
@@ -84,12 +89,12 @@ export function marble(m) {
 }
 
 // Drops of molten wax that swell on the burning edge, stretch, and fall.
-export function createDrips(mesh, wingness, count = 170) {
+export function createDrips(mesh, wingness, count = 170, size = 1) {
   const candidates = [];
   for (let i = 0; i < wingness.length; i++) if (wingness[i] > 0.2) candidates.push(i);
   const drops = Array.from({ length: count }, () => {
     const vertex = candidates[Math.floor(rand() * candidates.length)];
-    return { vertex, at: meltPoint(wingness[vertex]), radius: 0.0022 + rand() * rand() * 0.0055, speed: 0.22 + rand() * 0.35, phase: rand() };
+    return { vertex, at: meltPoint(wingness[vertex]), radius: (0.0022 + rand() * rand() * 0.0055) * size, speed: 0.22 + rand() * 0.35, phase: rand() };
   });
   // teardrop hanging below its origin
   const profile = [[0, 0], [0.18, -0.35], [0.42, -0.9], [0.85, -1.5], [1, -2.05], [0.8, -2.6], [0.4, -2.92], [0, -3]];

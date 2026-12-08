@@ -35,7 +35,7 @@ for (const button of document.querySelectorAll('[data-story]')) {
   button.addEventListener('click', () => { story = gallery; gallery.open(); });
 }
 const sound = createSound($('#sound'));
-const lastFeather = createLastFeather();
+const lastFeather = createLastFeather(calm);
 const loader = createLoader(calm, (withSound) => {
   entered = true;
   if (withSound) sound.set(true);
@@ -245,6 +245,7 @@ renderer.setAnimationLoop((now) => {
   if (dark < 1) composer.render();
   else renderer.clear();
   if (dark > 0) lastFeather.render(renderer, camera.aspect, t, time, dark);
+  else lastFeather.reset();
 
   document.body.classList.toggle('started', t > 0.25);
   document.body.classList.toggle('ended', t > 6.3);

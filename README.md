@@ -1,0 +1,40 @@
+# Icarus
+
+*The beauty of falling, after Ovid.*
+
+A scroll-driven story in six chapters, told with a 3D marble sculpture whose wax wings melt as you fall. Built with [three.js](https://threejs.org/) and [Vite](https://vite.dev/), with no UI framework.
+
+Made by [Fausto Melchiorre](https://faustomelchiorre.com/).
+
+## Run it
+
+You need [Node.js](https://nodejs.org/) 22.12 or newer.
+
+```bash
+git clone https://github.com/anvibe/icarus.git
+cd icarus
+npm install
+npm run dev
+```
+
+Then open the address shown in the terminal (usually http://localhost:5173).
+
+To make a production build in `dist/`:
+
+```bash
+npm run build
+```
+
+## What's inside
+
+| Folder | Contents |
+|---|---|
+| `src/` | The scene, the melting wax, the feathers, sound, menu and chapter galleries |
+| `public/` | The model, images, video, music and the Draco decoder |
+| `rig/` | The Blender file and the Python scripts that rig the sculpture |
+
+## License
+
+The **code** is under the MIT License: use it as you like, keeping the notice.
+
+The **sculpture, images, video, music and story text** are all rights reserved. Details in [LICENSE](LICENSE).

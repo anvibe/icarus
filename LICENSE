@@ -32,7 +32,7 @@ SOFTWARE.
 ========================================
 
 The sculpture (public/models/, rig/icarus.blend), images (public/images/),
-video (public/video/), screenshots (docs/), music (public/audio/) and the story
+video (public/video/), screenshots (docs/, public/og.jpg), music (public/audio/) and the story
 text are not covered
 by the MIT License. You may use them to run this project on your own computer.
 Any other use needs written permission.

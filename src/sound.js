@@ -19,8 +19,8 @@ function at(list, t) {
 }
 const smooth = (x, a, b) => { const f = Math.min(1, Math.max(0, (x - a) / (b - a))); return f * f * (3 - 2 * f); };
 
-// the control: a small pair of wings, five feathers a side. Playing: solid gold, beating with
-// what you hear. Muted: the same open wings, still, drawn as wireframe.
+// the control: a small pair of wings, five feathers a side. Playing: open, solid gold, beating with
+// what you hear. Muted: folded, hanging still, drawn as wireframe.
 const BANDS = [[1, 3], [3, 5], [5, 9], [9, 17], [17, 33]];
 const BOOST = [1, 1.05, 1.2, 1.45, 1.8];
 function createWing(holder) {
@@ -28,12 +28,14 @@ function createWing(holder) {
   const mesh = 'M0 0V-24M0 0L-2.6-9L0-14L2.6-9L0 0M-2.6-9H2.6M-2.2-18L0-14L2.2-18H-2.2';
   holder.innerHTML = `<svg viewBox="-31 -17 62 28">${'<path/>'.repeat(10)}</svg>`;
   const paths = [...holder.querySelectorAll('path')];
-  return (levels, playing) => paths.forEach((p, n) => {
+  // fold: 0 open .. 1 closed
+  return (levels, playing, fold) => paths.forEach((p, n) => {
     const side = n < 5 ? -1 : 1, k = n % 5;
     const d = playing ? feather : feather + mesh;
     if (p.getAttribute('d') !== d) p.setAttribute('d', d);
     const length = (1 - k * 0.055) * (playing ? 0.66 + levels[k] * 0.5 : 0.98);
-    p.setAttribute('transform', `translate(${side * 2.5} 4) rotate(${side * (40 + k * 17)}) scale(1 ${length.toFixed(3)})`);
+    const mix = (open, closed) => (open + (closed - open) * fold).toFixed(2);
+    p.setAttribute('transform', `translate(${side * mix(2.5, 3 + k * 0.9)} ${mix(4, -14)}) rotate(${side * mix(40 + k * 17, 178 - k * 6)}) scale(1 ${length.toFixed(3)})`);
   });
 }
 
@@ -44,12 +46,13 @@ export function createSound(button) {
   const draw = createWing(button.querySelector('i'));
   const levels = [0.5, 0.5, 0.5, 0.5, 0.5];
   let ctx, master, duck, music, tone, calm, full, wind, effects, analyser, spectrum, noise, buffer;
-  let on = false, now = 0, before = null, applied = '';
+  let on = false, now = 0, before = null, applied = '', fold = 1;
 
   function show() {
     button.setAttribute('aria-pressed', String(on));
     button.querySelector('span').textContent = on ? 'Sound on' : 'Sound off';
-    draw(levels, on);
+    if (still) fold = on ? 0 : 1;
+    draw(levels, on, fold);
   }
 
   // loops one stretch of the song, each pass fading over the next
@@ -187,6 +190,13 @@ export function createSound(button) {
       now = t;
       const crossed = before !== null && before < BREAK && t >= BREAK;
       before = t;
+      // open or close the wings a little each frame
+      const goal = on ? 0 : 1;
+      if (fold !== goal) {
+        fold += (goal - fold) * 0.09;
+        if (Math.abs(goal - fold) < 0.005) fold = goal;
+        if (!on) draw(levels, false, fold);
+      }
       if (!ctx || !on) return;
       follow(t);
       if (crossed) breakWings();
@@ -197,7 +207,7 @@ export function createSound(button) {
         for (let i = from; i < to; i++) sum += spectrum[i];
         levels[k] = Math.min(1, (sum / (to - from) / 255) ** 1.6 * BOOST[k] * 1.3);
       });
-      draw(levels, true);
+      draw(levels, true, fold);
     },
   };
 }

@@ -11,7 +11,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { createEmbers, createSun } from './effects.js';
+import { createEmbers, createNoseGlow, createSun } from './effects.js';
 import { createFeathers } from './feathers.js';
 import { markWings, marble, meltPoint, createDrips, waxUniforms } from './wax.js';
 import { createRig } from './rig.js';
@@ -62,6 +62,7 @@ const light = createLight(scene, camera, calm);
 const figure = new THREE.Group();   // everything that falls together
 scene.add(figure);
 const sun = createSun(); scene.add(sun.object);
+const noseGlow = createNoseGlow(); scene.add(noseGlow.object);
 const embers = createEmbers(); scene.add(embers.object);
 
 // glow around the molten edge
@@ -158,7 +159,10 @@ const names = chapters.map((el, i) => {
   const b = document.createElement('button');
   b.type = 'button';
   b.innerHTML = `<span></span>${FEATHER}${FEATHER}`;
-  b.firstChild.textContent = el.querySelector('h2').lastChild.textContent.trim();   // the name, without its number
+  const heading = el.querySelector('h2');
+  const small = document.createElement('small');
+  small.textContent = heading.querySelector('span').textContent;
+  b.firstChild.append(small, heading.lastChild.textContent.trim());   // number above name
   b.style.setProperty('--i', i - 2.5);   // place in the fan
   b.onclick = () => goTo(el);
   $('#chapters').append(b);
@@ -236,7 +240,9 @@ renderer.setAnimationLoop((now) => {
     drips.update(s.melt, t, time);
     feathers.update(t, time);
   }
-  sun.update(s.sun, camera);
+  const head = skin && figure.getObjectByName('head');
+  sun.update(s.sun, camera, t, head);
+  noseGlow.update(t, time, head, camera);
   embers.update(time, s.embers);
   sound.update(t);
   const scanning = updateScan(t);

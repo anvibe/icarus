@@ -1,8 +1,8 @@
-import '@fontsource/cormorant-garamond/300.css';
-import '@fontsource/cormorant-garamond/400.css';
-import '@fontsource/cormorant-garamond/400-italic.css';
-import '@fontsource/cormorant-garamond/500.css';
-import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource/cinzel/400.css';
+import '@fontsource/eb-garamond/400.css';
+import '@fontsource/eb-garamond/400-italic.css';
+import '@fontsource/eb-garamond/500.css';
+import '@fontsource/eb-garamond/500-italic.css';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
@@ -23,6 +23,7 @@ import { createGrain } from './grain.js';
 import { createGallery } from './gallery.js';
 import { createLastFeather } from './lastfeather.js';
 import { createFriction } from './friction.js';
+import { createMenu } from './menu.js';
 
 const $ = (s) => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -150,16 +151,18 @@ function timeline() {
 // chapter feathers: six, fanned like a wing, each filling with molten gold as its chapter plays.
 // Click one to jump there; the name appears on hover or focus.
 const FEATHER = '<svg viewBox="0 0 24 64" aria-hidden="true"><path d="M13 1C20 9 23 22 20 35L16 36L19 39C17 46 14 50 12.8 53L12.5 63L11.4 63L11.3 53C7 49 3 41 3.5 31L8 30L4 26C5 15 8 7 13 1Z"/><path class="shaft" d="M13 8Q11.6 32 12 56"/></svg>';
+const goTo = (el) => scrollTo({ top: el.offsetTop + (el.offsetHeight - innerHeight) / 2, behavior: calm ? 'auto' : 'smooth' });
 const names = chapters.map((el, i) => {
   const b = document.createElement('button');
   b.type = 'button';
   b.innerHTML = `<span></span>${FEATHER}${FEATHER}`;
-  b.firstChild.textContent = el.querySelector('h2').textContent;
+  b.firstChild.textContent = el.querySelector('h2').lastChild.textContent.trim();   // the name, without its number
   b.style.setProperty('--i', i - 2.5);   // place in the fan
-  b.onclick = () => scrollTo({ top: el.offsetTop + (el.offsetHeight - innerHeight) / 2, behavior: calm ? 'auto' : 'smooth' });
+  b.onclick = () => goTo(el);
   $('#chapters').append(b);
   return b;
 });
+createMenu($('#menu-open'), $('#menu'), chapters, () => Math.round(timeline()) - 1, goTo);
 $('#again').onclick = (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); };
 
 let width = 0, height = 0;

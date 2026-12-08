@@ -1,13 +1,14 @@
 :root { --ink:#f3e9d8; --gold:#c88a3a; color-scheme:dark; }
 * { margin:0; padding:0; box-sizing:border-box; }
 html, body { background:#000; color:var(--ink); }
-body { font:400 1.15rem/1.5 'Cormorant Garamond', Garamond, serif; -webkit-font-smoothing:antialiased; }
+body { font:400 1.15rem/1.5 'EB Garamond', Garamond, serif; -webkit-font-smoothing:antialiased; }
 #stage { position:fixed; inset:0; width:100%; height:100lvh; display:block; }
 main { position:relative; z-index:1; }
 section { height:170vh; }
 /* touch scrolling stays native, so longer chapters give it the same weight */
 @media (pointer:coarse) and (prefers-reduced-motion:no-preference) { section.chapter { height:220vh; } }
-h1, h2 { font-weight:300; line-height:.9; text-transform:uppercase; letter-spacing:.01em; }
+h1, h2, #mark { font-family:Cinzel, 'EB Garamond', serif; font-weight:400; }
+h1, h2 { line-height:.9; text-transform:uppercase; letter-spacing:.02em; }
 
 .hero { height:130vh; }
 .title { position:absolute; left:0; right:0; top:100vh; transform:translateY(-100%); padding:0 4vw 4vh; text-align:center; text-shadow:0 0 30px #000; }
@@ -22,9 +23,12 @@ h1, h2 { font-weight:300; line-height:.9; text-transform:uppercase; letter-spaci
 
 .chapter > div { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; justify-content:center; width:min(37rem,46vw); padding-left:7vw; text-shadow:0 0 24px #000, 0 0 8px #000; opacity:var(--o,0); transform:translateY(calc((1 - var(--o,0)) * 30px)); }
 .chapter.right > div { margin-left:auto; padding:0 6vw 0 0; }
-.chapter span { color:var(--gold); font-style:italic; font-size:1.4rem; font-weight:500; }
+/* the chapter number stands huge behind the name and melts away downward, like the wax.
+   No text-shadow on it: a shadow would paint over the clipped gradient. */
+h2:has(span) { position:relative; z-index:0; padding:1.4em 0 0 1.14em; }
+h2 span { position:absolute; z-index:-1; left:0; top:-.03em; padding-right:.1em; font:italic 400 3.35em/1 'EB Garamond', serif; font-variant-numeric:lining-nums; letter-spacing:0; text-shadow:none; background:linear-gradient(#f0c078 15%, var(--gold) 45%, transparent 82%); -webkit-background-clip:text; background-clip:text; color:transparent; }
 .chapter p { font-size:clamp(1.45rem,2.1vw,1.9rem); font-weight:500; line-height:1.4; text-wrap:pretty; }
-.chapter h2 { font-size:clamp(3rem,5.6vw,5.6rem); margin:.4rem 0 1.2rem; }
+.chapter h2 { font-size:clamp(2.4rem,4.7vw,4.4rem); margin:.4rem 0 1.2rem; white-space:nowrap; }
 details { margin-top:1.4rem; }
 .more { align-self:flex-start; margin-top:1.4rem; border:0; background:none; color:var(--ink); font-family:inherit; font-style:normal; cursor:pointer; }
 summary, .more { line-height:1.5; }
@@ -119,8 +123,10 @@ body:not(.ready) #cue { opacity:0; }
 @media (max-width:760px) {
   .chapter > div, .chapter.right > div { background:linear-gradient(transparent 52%, rgba(0,0,0,.88) 72%, rgba(0,0,0,.88) 84%, transparent); width:100%; margin:0; padding:0 8vw 13vh; justify-content:flex-end; }
   .chapter h2 { margin:.2rem 0 .6rem; }
+  .chapter h2, .track > header h2 { font-size:min(11vw,3.5rem); }
   .chapter p { font-size:1.35rem; }
   details p { font-size:1.2rem; }
+  .track figure figcaption { min-height:4.2em; }   /* some captions need three lines here */
 }
 
 /* film grain: one noise tile that jumps around, above everything, never clickable.
@@ -136,7 +142,7 @@ body:not(.ready) #cue { opacity:0; }
 
 /* sideways story behind "Read more" */
 html:has(dialog[open]) { overflow:hidden; }
-html:has(dialog[open]) :is(main, #mark, #sound, #cue, #chapters) { opacity:0; }   /* no page text ghosting through */
+html:has(dialog[open]) :is(main, #mark, #sound, #cue, #chapters, #menu-open) { opacity:0; }   /* no page text ghosting through */
 .story { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; border:0; overflow:hidden; background:rgba(0,0,0,.94); color:var(--ink); }
 .story::backdrop { background:#000; opacity:.4; }
 .story[open] { animation:story-in .6s ease both; }
@@ -144,9 +150,8 @@ html:has(dialog[open]) :is(main, #mark, #sound, #cue, #chapters) { opacity:0; } 
 .track { display:flex; align-items:center; gap:7vw; height:100%; padding:0 8vw; overflow-x:auto; overflow-y:hidden; overscroll-behavior:contain; scrollbar-width:none; }
 .track::-webkit-scrollbar { display:none; }
 .track > * { flex:none; }
-.track > header { width:min(30rem,80vw); }
-.track > header span { color:var(--gold); font-style:italic; font-size:1.4rem; font-weight:500; }
-.track > header h2 { font-size:clamp(3rem,6vw,5.5rem);margin:.4rem 0 1.4rem; }
+.track > header { width:min(34rem,84vw); }
+.track > header h2 { font-size:clamp(2.4rem,4.7vw,4.4rem); margin:.4rem 0 1.4rem; white-space:nowrap; }
 .track > header p { font-size:clamp(1.35rem,2vw,1.8rem); font-weight:500; line-height:1.4; }
 .track > header small { display:block; margin-top:2rem; color:var(--gold); text-transform:uppercase; letter-spacing:.24em; font-size:.9rem; }
 .track figure { width:min(56vh,82vw); }
@@ -162,3 +167,57 @@ html:has(dialog[open]) :is(main, #mark, #sound, #cue, #chapters) { opacity:0; } 
 
 /* a soft pool of shade so the Fracture text stays readable inside the feather burst */
 @media (min-width:761px) { #fracture > div::before { content:''; position:absolute; z-index:-1; inset:18% 0 18% -11rem; background:radial-gradient(closest-side, rgba(0,0,0,.82) 45%, transparent); pointer-events:none; } }
+
+/* ICARUS in the same gold as the chapter numbers */
+.title h1, .end h2, #mark, #menu-title { text-shadow:none; background:linear-gradient(#f8dcae 8%, #f0c078 35%, var(--gold) 65%, #8a5520); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+/* chapter menu button, top right: the partner of the sound wings. Three feathers,
+   gold wireframe at rest, solid gold and glowing on hover or focus. */
+#menu-open { position:fixed; z-index:2; right:2.4vw; top:2.4vh; display:flex; align-items:center; gap:.7rem; border:0; background:none; color:var(--ink); font:inherit; font-size:.8rem; font-weight:500; letter-spacing:.2em; text-transform:uppercase; cursor:pointer; padding:.4rem 0; transition:opacity 1s 1.4s; }
+body:not(.ready) #menu-open { opacity:0; visibility:hidden; }
+#menu-open i { display:block; width:62px; height:28px; }
+#menu-open svg { display:block; width:100%; height:100%; overflow:visible; transition:filter .6s; }
+#menu-open path { fill:none; stroke:#d9a45c; stroke-width:.55px; vector-effect:non-scaling-stroke; stroke-linejoin:round; transition:fill .6s, stroke .6s; }
+#menu-open g { transition:translate .5s cubic-bezier(.2,.8,.2,1); }
+#menu-open g:nth-of-type(2) { transition-delay:.05s; }
+#menu-open g:nth-of-type(3) { transition-delay:.1s; }
+#menu-open:hover path, #menu-open:focus-visible path { fill:var(--gold); stroke:#f6ead2; }
+/* the shaft is drawn dark once the feather is full, so it still shows */
+#menu-open:hover .shaft, #menu-open:focus-visible .shaft { fill:none; stroke:#5a3208; }
+#menu-open:hover svg, #menu-open:focus-visible svg { filter:drop-shadow(0 0 4px rgba(255,160,60,.85)) drop-shadow(0 0 12px rgba(255,120,30,.4)); }
+#menu-open:hover g, #menu-open:focus-visible g { translate:-4px 0; }
+
+/* the menu itself: six columns split by hairlines */
+#menu { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; padding:12vh 3vw 7vh; border:0; background:#000; color:var(--ink); overflow:auto; }
+#menu[open] { display:flex; flex-direction:column; animation:story-in .5s ease both; }
+#menu-title { position:absolute; left:0; right:0; top:3vh; text-align:center; font:400 1.5rem/1.5 Cinzel, serif; pointer-events:none; }
+#menu ol { flex:1; display:grid; grid-template-columns:repeat(6, 1fr); list-style:none; }
+#menu li { display:flex; border-left:1px solid rgba(200,138,58,.3); animation:menu-rise .8s cubic-bezier(.2,.8,.2,1) both; }
+#menu li:first-child { border-left:0; }
+#menu li:nth-child(2) { animation-delay:.05s; }
+#menu li:nth-child(3) { animation-delay:.1s; }
+#menu li:nth-child(4) { animation-delay:.15s; }
+#menu li:nth-child(5) { animation-delay:.2s; }
+#menu li:nth-child(6) { animation-delay:.25s; }
+@keyframes menu-rise { from { opacity:0; transform:translateY(40px); } }
+#menu li button { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.2rem; min-width:0; padding:1rem .4rem; border:0; background:none; color:var(--ink); font:inherit; text-align:center; cursor:pointer; transition:opacity .4s; }
+#menu .number { padding:0 .1em; font:italic 400 clamp(5rem,12vw,17rem)/1 'EB Garamond', serif; font-variant-numeric:lining-nums; background:linear-gradient(#f0c078 15%, var(--gold) 50%, transparent 90%); -webkit-background-clip:text; background-clip:text; color:transparent; transition:transform .5s cubic-bezier(.2,.8,.2,1), filter .4s; }
+#menu .name { font:400 clamp(1.05rem,1.8vw,2.2rem)/1 Cinzel, serif; text-transform:uppercase; letter-spacing:.04em; }
+#menu .line { max-width:15rem; min-height:5.6em; font-style:italic; font-size:clamp(1rem,1.2vw,1.3rem); line-height:1.4; text-wrap:balance; opacity:.85; }
+#menu ol:hover button, #menu ol:focus-within button { opacity:.45; }
+#menu ol button:hover, #menu ol button:focus-visible { opacity:1; }
+#menu button:hover .number, #menu button:focus-visible .number { transform:translateY(-12px); filter:brightness(1.2); }
+#menu button[aria-current='true'] .name { color:var(--gold); }
+#menu .grain { z-index:2; }
+@media (max-width:900px) {
+  #menu { padding:11vh 6vw 3vh; }
+  #menu ol { display:flex; flex:none; flex-direction:column; margin-block:auto; }
+  #menu li { border-left:0; border-top:1px solid rgba(200,138,58,.3); }
+  #menu li:first-child { border-top:0; }
+  #menu li button { display:grid; grid-template-columns:5.5rem 1fr; align-content:center; align-items:center; gap:.3rem 1.2rem; padding:.7rem 0; text-align:left; }
+  #menu .number { grid-row:span 2; font-size:4.2rem; }
+  #menu .name { align-self:end; font-size:1.3rem; }
+  #menu .line { align-self:start; max-width:none; min-height:0; font-size:.95rem; text-wrap:pretty; }
+}
+@media (max-width:760px) { #menu-open { right:3vw; min-width:44px; min-height:32px; justify-content:flex-end; } #menu-open i { width:48px; height:22px; } #menu-open span { display:none; } }
+@media (prefers-reduced-motion:reduce) { #menu[open], #menu li { animation:none; } #menu .number, #menu-open g { transition:none; } }

@@ -85,7 +85,7 @@ a:hover { color:var(--gold); }
 #chapters span { position:absolute; left:50%; bottom:calc(100% + 22px); transform:translateX(-50%) rotate(calc(var(--i) * -11deg)); font-size:.8rem; font-weight:500; letter-spacing:.2em; text-transform:uppercase; white-space:nowrap; text-shadow:0 0 4px #000, 0 0 10px #000; opacity:0; pointer-events:none; transition:opacity .25s; }
 #chapters button:hover span, #chapters button:focus-visible span { opacity:1; }
 @media (max-width:760px) {
-  #chapters { right:36px; bottom:1.5vh; }
+  #chapters { right:36px; bottom:max(1.5vh, 18px); }
   #chapters button { width:26px; height:48px; }
   #chapters svg { width:17px; height:45px; margin-left:-8.5px; }
   #chapters button[aria-current='true'] svg { transform:translateY(-7px) scale(1.2); }
@@ -121,7 +121,7 @@ body:not(.ready) #sound { opacity:0; visibility:hidden; }
 #sound[aria-pressed='true'] path { fill:var(--gold); stroke:#f6ead2; stroke-width:.4; }
 #sound[aria-pressed='true'] svg { filter:drop-shadow(0 0 4px rgba(255,160,60,.85)) drop-shadow(0 0 12px rgba(255,120,30,.4)); }
 #sound:hover path { stroke:var(--ink); }
-@media (max-width:760px) { #sound { left:3vw; min-width:44px; min-height:32px; } #sound i { width:48px; height:22px; } #sound span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } }
+@media (max-width:760px) { #sound { left:calc(8vw - 4px); min-width:44px; min-height:32px; } #sound i { width:48px; height:22px; } #sound span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } }
 
 #enter { position:relative; overflow:hidden; padding:1.15rem 2.6rem; border:1px solid rgba(243,233,216,.45); border-radius:99px; background:none; color:var(--ink); font:inherit; font-size:.85rem; letter-spacing:.28em; text-transform:uppercase; cursor:pointer; opacity:0; visibility:hidden; transform:translate(var(--mx,0), calc(var(--my,0px) + 14px)); transition:opacity .7s .25s, visibility 0s .25s, transform .5s cubic-bezier(.2,.8,.2,1), border-color .4s; }
 #enter i { position:relative; font-style:normal; transition:color .4s; }
@@ -152,7 +152,12 @@ body:not(.ready) #cue { opacity:0; }
   .chapter h2, .track > header h2 { font-size:min(11vw,3.5rem); }
   .chapter p { font-size:1.35rem; }
   details p { font-size:1.2rem; }
-  .track figure figcaption { min-height:4.2em; }   /* some captions need three lines here */
+  /* measured against the screen with the browser's bars showing, so nothing hides behind them */
+  .chapter > div { height:100svh; }
+  .title { top:100svh; }
+  /* the name stays readable over the sun and the burst of feathers */
+  #mark { filter:drop-shadow(0 0 3px #000) drop-shadow(0 0 10px #000); }
+  #cue { font-size:.78rem; padding:.3rem 0; }   /* fits between the two header controls */
 }
 
 /* film grain: one noise tile that jumps around, above everything, never clickable.
@@ -190,6 +195,19 @@ html:has(dialog[open]) :is(main, #mark, #sound, #cue, #chapters, #menu-open) { o
 .progress i { display:block; height:100%; background:var(--gold); transform-origin:left; transform:scaleX(0); }
 .story .grain { z-index:2; }
 @media (prefers-reduced-motion:reduce) { .story[open] { animation:none; } }
+/* on a phone the story runs down the screen, like the page itself */
+@media (max-width:760px) {
+  .track { display:block; padding:0 8vw 12svh; overflow-x:hidden; overflow-y:auto; }
+  .track > header { width:auto; min-height:62svh; display:flex; flex-direction:column; justify-content:center; padding-top:4rem; }
+  .track figure { width:100%; margin:0 0 3.5rem; }
+  .track figcaption { margin-top:.9rem; min-height:0; }
+  .track > footer { padding:0; text-align:center; }
+  .arrow { display:inline-block; transform:rotate(90deg); }
+  /* a shade under the close button, which the pictures now pass beneath */
+  .story::after { content:''; position:absolute; top:0; left:0; right:0; height:5.5rem; background:linear-gradient(#000 35%, transparent); pointer-events:none; }
+  .story-close { top:1.6vh; right:calc(8vw - .6rem); }
+  .progress { bottom:2.5svh; }
+}
 
 /* a soft pool of shade so the Fracture text stays readable inside the feather burst */
 @media (min-width:761px) { #fracture > div::before { content:''; position:absolute; z-index:-1; inset:18% 0 18% -11rem; background:radial-gradient(closest-side, rgba(0,0,0,.82) 45%, transparent); pointer-events:none; } }
@@ -241,7 +259,7 @@ body:not(.ready) #menu-open { opacity:0; visibility:hidden; }
 #menu button[aria-current='true'] .name { color:var(--gold); }
 #menu .grain { z-index:2; }
 @media (max-width:900px) {
-  #menu { padding:11vh 6vw 3vh; }
+  #menu { padding:11vh 8vw 3vh; }
   #menu ol { display:flex; flex:none; flex-direction:column; margin-block:auto; }
   #menu li { border-left:0; border-top:1px solid rgba(200,138,58,.3); }
   #menu li:first-child { border-top:0; }
@@ -251,5 +269,5 @@ body:not(.ready) #menu-open { opacity:0; visibility:hidden; }
   #menu .name { align-self:end; font-size:1.3rem; }
   #menu .line { align-self:start; max-width:none; min-height:0; font-size:.95rem; text-wrap:pretty; }
 }
-@media (max-width:760px) { #menu-open { right:3vw; min-width:44px; min-height:32px; justify-content:flex-end; } #menu-open i { width:48px; height:22px; } #menu-open span { display:none; } }
+@media (max-width:760px) { #menu-open { right:8vw; min-width:44px; min-height:32px; justify-content:flex-end; } #menu-open i { width:48px; height:22px; } #menu-open span { display:none; } }
 @media (prefers-reduced-motion:reduce) { #menu[open], #menu li { animation:none; } #menu .number, #menu-open g { transition:none; } #menu .preview { transform:none; transition:opacity .01s, visibility .01s; } }

@@ -200,7 +200,9 @@ renderer.setAnimationLoop((now) => {
 
   // camera: pull back on narrow screens, slide the sculpture away from the text
   const narrow = width < 760;
-  const back = Math.max(1, (narrow ? 0.95 : 1.1) / camera.aspect);
+  // on the opening screen of a phone he stands closer, to fill the width
+  const opening = narrow ? 0.76 + 0.24 * THREE.MathUtils.smoothstep(t, 0, 1) : 1;
+  const back = Math.max(1, (narrow ? 0.95 : 1.1) / camera.aspect) * opening;
   target.fromArray(s.look);
   camera.position.fromArray(s.eye).sub(target).multiplyScalar(back * (1 - (1 - reveal) * 0.45));
   camera.position.applyAxisAngle(UP, (1 - reveal) * -0.9).add(target);

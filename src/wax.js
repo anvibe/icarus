@@ -40,7 +40,7 @@ export const waxUniforms = { melt: { value: 0 }, waxTime: { value: 0 }, waxDown:
 // Ivory stone that softens, runs, glows and burns away from the wing tips inward.
 export function marble(m) {
   m.metalness = 0; m.metalnessMap = null;
-  m.roughness = 0.72;
+  m.roughness = 0.6;
   m.color.setRGB(0.82, 0.77, 0.68);
   m.envMapIntensity = 0.025;
   m.side = THREE.DoubleSide;

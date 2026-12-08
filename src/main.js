@@ -24,6 +24,7 @@ import { createGallery } from './gallery.js';
 import { createLastFeather } from './lastfeather.js';
 import { createFriction } from './friction.js';
 import { createMenu } from './menu.js';
+import { createLight } from './light.js';
 
 const $ = (s) => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,6 +57,7 @@ const rim = new THREE.DirectionalLight(0xff9438, 1);
 const fill = new THREE.DirectionalLight(0x8fa4c8, 0.07);
 fill.position.set(-2, -0.5, 1);
 scene.add(key, rim, fill);
+const light = createLight(scene, camera, calm);
 
 const figure = new THREE.Group();   // everything that falls together
 scene.add(figure);
@@ -221,6 +223,8 @@ renderer.setAnimationLoop((now) => {
   rim.intensity = s.rim;
   renderer.toneMappingExposure = s.exposure * (0.05 + 0.95 * reveal);
 
+  light.update({ t, time, dt, target, key, rim, fill });
+
   placeFigure(s, time);
   waxUniforms.melt.value = s.melt;
   waxUniforms.waxTime.value = time;
@@ -251,6 +255,8 @@ renderer.setAnimationLoop((now) => {
 
   document.body.classList.toggle('started', t > 0.25);
   document.body.classList.toggle('ended', t > 6.3);
+  // the quill on the left line: how far through the chapter the right rail is showing
+  $('#flight').style.setProperty('--p', (t < 0.5 ? 0 : THREE.MathUtils.clamp(t - Math.round(t) + 0.5, 0, 1)).toFixed(3));
   chapters.forEach((el, i) => {
     const o = THREE.MathUtils.clamp((0.48 - Math.abs(t - (i + 1))) / 0.2, 0, 1);
     el.firstElementChild.style.setProperty('--o', o.toFixed(3));

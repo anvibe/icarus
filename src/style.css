@@ -92,6 +92,15 @@ a:hover { color:var(--gold); }
 }
 @media (prefers-reduced-motion:reduce) { #chapters svg { transition:none; } }
 
+/* wide screens: a line on the left, in step with the feathers. Its quill falls through one chapter
+   (--p, 0..1) while that chapter's feather fills with gold, then starts again at the top. */
+#flight { display:none; }
+@media (min-width:761px) {
+  #flight { display:block; position:fixed; z-index:2; left:2.5vw; top:84px; bottom:40px; width:1px; background:linear-gradient(transparent, rgba(243,233,216,.45) 12%, rgba(243,233,216,.45) 88%, transparent); pointer-events:none; opacity:0; transition:opacity .8s; }
+  .started:not(.ended) #flight { opacity:1; }
+  #flight i { position:absolute; left:-4.5px; top:calc(var(--p,0) * (100% - 54px)); width:10px; height:54px; background:linear-gradient(#f6ead2, #e8ae5c 45%, var(--gold)); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 0 12 62' preserveAspectRatio='none'%3E%3Cpath d='M0 0C-5 10-6 34 0 62C6 34 5 10 0 0Z'/%3E%3C/svg%3E") center / 100% 100%; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 0 12 62' preserveAspectRatio='none'%3E%3Cpath d='M0 0C-5 10-6 34 0 62C6 34 5 10 0 0Z'/%3E%3C/svg%3E") center / 100% 100%; }
+}
+
 #loader { position:fixed; z-index:3; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#000; text-align:center; transition:opacity 1s, visibility 1s; }
 #wings { width:min(78vw,34rem); height:auto; overflow:visible; transition:transform 1.4s cubic-bezier(.7,0,.2,1), opacity .9s; }
 #wings path { stroke-width:.8; stroke-linejoin:round; }
@@ -173,7 +182,7 @@ body:not(.ready) #cue { opacity:0; }
 
 /* sideways story behind "Read more" */
 html:has(dialog[open]) { overflow:hidden; }
-html:has(dialog[open]) :is(main, #mark, #sound, #cue, #chapters, #menu-open) { opacity:0; }   /* no page text ghosting through */
+html:has(dialog[open]) :is(main, #mark, #sound, #cue, #chapters, #flight, #menu-open) { opacity:0; }   /* no page text ghosting through */
 .story { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; border:0; overflow:hidden; background:rgba(0,0,0,.94); color:var(--ink); }
 .story::backdrop { background:#000; opacity:.4; }
 .story[open] { animation:story-in .6s ease both; }

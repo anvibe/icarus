@@ -8,6 +8,15 @@ A scroll-driven story in six chapters, told with a 3D marble sculpture whose wax
 
 Made by [Fausto Melchiorre](https://faustomelchiorre.com/).
 
+## How it was made
+
+| Part | Made with |
+|---|---|
+| 3D model | [Tripo AI](https://www.tripo3d.ai/) |
+| Rigging | [Blender](https://www.blender.org/) |
+| Images and video | Our own software |
+| Web experience | [three.js](https://threejs.org/) and [Vite](https://vite.dev/) |
+
 ## Download and run it yourself
 
 This is only needed if you want your own copy to change. To just see it, use the live link above.
